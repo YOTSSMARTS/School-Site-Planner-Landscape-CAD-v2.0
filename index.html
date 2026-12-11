@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>School Site Planner & Landscape CAD v2.0 (Photorealistic 3D & Enhanced CAD)</title>
+  <title>School Site Planner & Landscape CAD v3.0 — Saint Joseph Mueang-Ake Edition (Satellite & Street View 3D)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Prompt & Inter -->
@@ -31,69 +31,85 @@
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20 shadow-md">
-    <!-- Brand & Title -->
+  <!-- TOP HEADER BAR -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shadow-md">
+    <!-- Brand -->
     <div class="flex items-center gap-2.5">
       <div class="bg-emerald-500 text-slate-950 p-2 rounded-xl shadow-sm flex items-center justify-center">
-        <i data-lucide="trees" class="w-5 h-5"></i>
+        <i data-lucide="map-pinned" class="w-5 h-5"></i>
       </div>
       <div>
         <div class="flex items-center gap-2">
           <h1 class="font-bold text-white text-xs sm:text-sm md:text-base tracking-wide leading-tight">
-            SCHOOL SITE PLANNER & LANDSCAPE CAD <span class="text-emerald-400">v2.0</span>
+            SCHOOL SITE PLANNER & LANDSCAPE CAD <span class="text-emerald-400">v3.0</span>
           </h1>
-          <span class="hidden xl:inline-block text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-            Photorealistic 3D & GitHub Ready
+          <span class="hidden xl:inline-block text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
+            Saint Joseph Mueang-Ake • Satellite & Street View 3D
           </span>
         </div>
-        <p class="text-[11px] text-slate-400 hidden sm:block">ออกแบบผังโรงเรียน สวนเกษตรริมรั้ว ลานจอดรถ และประตูรั้ว (1 ช่องกริด = 1 เมตร)</p>
+        <p class="text-[11px] text-slate-400 hidden sm:block">ระบบออกแบบผังโรงเรียน ภาพถ่ายดาวเทียม 3D มุมมองระดับสายตา และกำแพงรอบด้าน 1:1</p>
       </div>
     </div>
 
-    <!-- Center Mode Switcher (2D vs 3D) -->
+    <!-- Center 3-Mode Switcher -->
     <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
-      <button id="btnMode2D" onclick="setViewMode('2D')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm">
-        <i data-lucide="layout-grid" class="w-4 h-4"></i>
-        <span>2D Plan View (โหมดวาดแปลน 2D)</span>
+      <button id="btnMode2D" onclick="setViewMode('2D')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm">
+        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+        <span>2D Plan & Satellite</span>
       </button>
-      <button id="btnMode3D" onclick="setViewMode('3D')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
-        <i data-lucide="box" class="w-4 h-4"></i>
-        <span>3D Realistic View (โหมดจำลอง 3 มิติสมจริง)</span>
+      <button id="btnMode3D" onclick="setViewMode('3D')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+        <span>3D Bird's-Eye / Satellite</span>
+      </button>
+      <button id="btnModeStreet" onclick="setViewMode('STREET')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+        <i data-lucide="user-round" class="w-3.5 h-3.5"></i>
+        <span>3D Street View (ระดับสายตา)</span>
       </button>
     </div>
 
-    <!-- Right Action Tools -->
+    <!-- Right Toolbar: Undo/Redo, Reset, Presets, Save/Load/Export -->
     <div class="flex items-center gap-1.5 flex-wrap">
-      <!-- Quick Presets -->
-      <select id="presetSelect" onchange="handlePresetChange(this.value)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs rounded-xl px-2.5 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
-        <option value="">📂 เลือกเทมเพลตตัวอย่าง...</option>
-        <option value="perimeter_garden">🌱 โหลดตัวอย่าง: สวนเกษตรริมรั้วอาคารเรียน (แบบภาพตัวอย่าง)</option>
-        <option value="school_master">🏫 โหลดตัวอย่าง: ผังโรงเรียนและลานจอดรถ</option>
+      <!-- Prominent Undo / Redo -->
+      <div class="flex items-center bg-slate-800 rounded-xl border border-slate-700 p-0.5">
+        <button id="btnUndo" onclick="undo()" title="ย้อนกลับ (Ctrl+Z)" class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-40 transition">
+          <i data-lucide="undo-2" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span class="hidden md:inline">ย้อนกลับ</span>
+        </button>
+        <div class="w-[1px] h-4 bg-slate-700"></div>
+        <button id="btnRedo" onclick="redo()" title="ทำซ้ำ (Ctrl+Y)" class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-40 transition">
+          <i data-lucide="redo-2" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span class="hidden md:inline">ทำซ้ำ</span>
+        </button>
+      </div>
+
+      <!-- Preset Selector -->
+      <select id="presetSelect" onchange="handlePresetChange(this.value)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs rounded-xl px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+        <option value="">📂 เลือกเทมเพลตผัง...</option>
+        <option value="st_joseph">🏫 โรงเรียนเซนต์โยเซฟเมืองเอก (เต็มพื้นที่)</option>
+        <option value="perimeter_garden">🌱 สวนเกษตรริมรั้วอาคารเรียน</option>
         <option value="clear">🗑️ ล้างกระดาน (Clear)</option>
       </select>
 
-      <!-- Save / Load JSON -->
-      <button onclick="saveProjectJSON()" title="บันทึกโปรเจกต์ (.json)" class="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 transition">
-        <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i>
-        <span class="hidden md:inline">บันทึก (.json)</span>
+      <button onclick="resetCurrentTemplate()" title="รีเซ็ตเทมเพลต" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 transition">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-400"></i>
+        <span class="hidden xl:inline">รีเซ็ต</span>
       </button>
-      <label title="โหลดไฟล์ (.json)" class="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+
+      <!-- Save / Load JSON -->
+      <button onclick="saveProjectJSON()" title="บันทึกโปรเจกต์ (.json)" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 transition">
+        <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span class="hidden lg:inline">บันทึก</span>
+      </button>
+      <label title="โหลดไฟล์ (.json)" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
         <i data-lucide="folder-open" class="w-3.5 h-3.5 text-amber-400"></i>
-        <span class="hidden md:inline">โหลดไฟล์ (.json)</span>
+        <span class="hidden lg:inline">โหลด</span>
         <input type="file" id="fileInput" accept=".json" class="hidden" onchange="loadProjectJSON(event)" />
       </label>
 
       <!-- Export PNG -->
-      <button onclick="exportImageReport()" title="Export ภาพ (.png)" class="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 transition">
-        <i data-lucide="image" class="w-3.5 h-3.5 text-sky-400"></i>
-        <span class="hidden sm:inline">Export ภาพ (.png)</span>
-      </button>
-
-      <!-- BOQ Report Modal Button -->
-      <button onclick="openBOQModal()" title="สรุป BOQ & ประมาณราคา" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition">
-        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-        <span>สรุป BOQ & ประมาณราคา</span>
+      <button onclick="exportImageReport()" title="ส่งออกภาพ (.png)" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition">
+        <i data-lucide="image" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Export PNG</span>
       </button>
     </div>
   </header>
@@ -101,127 +117,168 @@
   <!-- MAIN WORKSPACE -->
   <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
 
-    <!-- LEFT SIDEBAR: 4-CATEGORY OBJECT LIBRARY -->
-    <aside class="w-full lg:w-72 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col z-10 max-h-[32vh] lg:max-h-full shadow-xs">
+    <!-- LEFT SIDEBAR: OBJECT LIBRARY + PERIMETER & SATELLITE TOOLS -->
+    <aside class="w-full lg:w-80 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col z-20 max-h-[36vh] lg:max-h-full shadow-xs">
       <!-- Category Tabs -->
-      <div class="grid grid-cols-4 border-b border-slate-200 bg-slate-50 p-1 gap-1">
-        <button onclick="switchCategory('garden')" id="tab-garden" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-white text-emerald-700 shadow-xs transition">
-          <i data-lucide="sprout" class="w-4 h-4 mb-0.5 text-emerald-600"></i>
-          <span>สวนริมรั้ว</span>
+      <div class="grid grid-cols-5 border-b border-slate-200 bg-slate-50 p-1 gap-0.5">
+        <button onclick="switchCategory('buildings')" id="tab-buildings" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white text-emerald-700 shadow-xs transition">
+          <i data-lucide="school" class="w-4 h-4 mb-0.5 text-emerald-600"></i>
+          <span>อาคาร/ยิม</span>
         </button>
-        <button onclick="switchCategory('buildings')" id="tab-buildings" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-white/60 transition">
-          <i data-lucide="school" class="w-4 h-4 mb-0.5"></i>
-          <span>อาคารเรียน</span>
+        <button onclick="switchCategory('gate_fence')" id="tab-gate_fence" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 hover:bg-white/60 transition">
+          <i data-lucide="landmark" class="w-4 h-4 mb-0.5"></i>
+          <span>ซุ้มประตู/รั้ว</span>
         </button>
-        <button onclick="switchCategory('parking')" id="tab-parking" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-white/60 transition">
-          <i data-lucide="car" class="w-4 h-4 mb-0.5"></i>
-          <span>ลานจอดรถ</span>
+        <button onclick="switchCategory('garden')" id="tab-garden" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 hover:bg-white/60 transition">
+          <i data-lucide="sprout" class="w-4 h-4 mb-0.5"></i>
+          <span>สวน/กีฬา</span>
         </button>
-        <button onclick="switchCategory('fences')" id="tab-fences" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-white/60 transition">
-          <i data-lucide="fence" class="w-4 h-4 mb-0.5"></i>
-          <span>รั้ว/ประตู</span>
+        <button onclick="switchCategory('perimeter')" id="tab-perimeter" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 hover:bg-white/60 transition">
+          <i data-lucide="square-dashed-bottom" class="w-4 h-4 mb-0.5"></i>
+          <span>กำแพงรอบด้าน</span>
+        </button>
+        <button onclick="switchCategory('satellite')" id="tab-satellite" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 hover:bg-white/60 transition">
+          <i data-lucide="satellite" class="w-4 h-4 mb-0.5"></i>
+          <span>แผนที่ดาวเทียม</span>
         </button>
       </div>
 
       <!-- Sub-header info -->
-      <div class="px-3 py-1.5 bg-emerald-50/80 border-b border-emerald-100 flex items-center justify-between text-[11px] text-emerald-900">
-        <span id="categoryTitleText" class="font-semibold">สวนเกษตร & ภูมิทัศน์ริมรั้ว</span>
+      <div class="px-3 py-1.5 bg-emerald-50/90 border-b border-emerald-100 flex items-center justify-between text-[11px] text-emerald-900">
+        <span id="categoryTitleText" class="font-semibold">อาคารเรียน & โดมโรงยิม</span>
         <span class="font-mono text-[10px] bg-white px-1.5 py-0.5 rounded border border-emerald-200">1 ช่อง = 1 ม.</span>
       </div>
 
-      <!-- Component Items Grid -->
-      <div id="paletteContainer" class="p-2.5 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2 flex-1">
+      <!-- Dynamic Sidebar Body -->
+      <div id="leftSidebarBody" class="p-2.5 overflow-y-auto flex-1">
         <!-- Populated by JS -->
       </div>
     </aside>
 
-    <!-- CENTER VIEWPORT: 2D CAD & PHOTOREALISTIC 3D -->
-    <main class="flex-1 relative bg-slate-100 overflow-hidden flex flex-col">
+    <!-- CENTER VIEWPORT: 2D CAD / SATELLITE & 3D BIRD'S-EYE / STREET VIEW -->
+    <main class="flex-1 relative bg-slate-200 overflow-hidden flex flex-col">
 
-      <!-- 2D CAD VIEW -->
+      <!-- 2D CAD & SATELLITE VIEW -->
       <div id="view2DContainer" class="w-full h-full relative">
         <canvas id="cadCanvas" class="w-full h-full block cursor-crosshair"></canvas>
 
-        <!-- Top Left Coordinate & Snap Bar -->
-        <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2">
-          <div class="bg-white/95 backdrop-blur border border-slate-200 px-3 py-1.5 rounded-xl shadow-sm text-[11px] text-slate-700 flex items-center gap-2.5">
-            <span id="cursorCoords" class="font-mono font-semibold text-emerald-700">X: 0.0m, Y: 0.0m</span>
+        <!-- Top Precision Snap & Satellite Bar -->
+        <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="bg-white/95 backdrop-blur border border-slate-200 px-3 py-1.5 rounded-xl shadow-sm text-[11px] text-slate-700 flex flex-wrap items-center gap-2 pointer-events-auto">
+            <span id="cursorCoords" class="font-mono font-bold text-emerald-700 min-w-[115px]">X: 0.0m, Y: 0.0m</span>
             <span class="text-slate-300">|</span>
-            <span class="hidden sm:inline text-slate-500">ลากที่ว่าง/คลิกขวาเพื่อเลื่อน • ลากมุม/ขอบเพื่อยืดขนาด</span>
+            <div class="flex items-center gap-1">
+              <i data-lucide="magnet" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span class="font-semibold text-slate-700">ดูดลงบล็อก (Snap):</span>
+              <select id="snapStepSelect" onchange="setSnapStep(parseFloat(this.value))" class="bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold rounded-lg px-1.5 py-0.5 text-[11px] focus:outline-none cursor-pointer">
+                <option value="1.0" selected>1.0 ม. (ตรงบล็อก 100%)</option>
+                <option value="0.5">0.5 ม. (ครึ่งบล็อก)</option>
+                <option value="0.1">0.1 ม. (ละเอียด)</option>
+                <option value="0">ปิด Snap (อิสระ)</option>
+              </select>
+            </div>
+            <span class="text-slate-300 hidden md:inline">|</span>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="chkContext2D" checked onchange="toggleContextMap(this.checked)" class="accent-emerald-600 rounded" />
+              <span class="font-medium text-slate-700">บริบทซอยเอกอุดร/คลอง</span>
+            </label>
           </div>
-          <button id="btnSnap" onclick="toggleSnap()" class="bg-emerald-600 text-white px-2.5 py-1.5 rounded-xl shadow-sm text-[11px] font-semibold flex items-center gap-1 hover:bg-emerald-700 transition">
-            <i data-lucide="magnet" class="w-3.5 h-3.5"></i>
-            <span>Snap กริด: เปิด</span>
-          </button>
+
+          <!-- Calibration Banner (Shown when calibrating scale) -->
+          <div id="calibrationBanner" class="hidden bg-amber-500 text-slate-950 px-3.5 py-2 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 pointer-events-auto animate-pulse">
+            <i data-lucide="ruler" class="w-4 h-4"></i>
+            <span id="calibrationStepText">คลิกจุดเริ่มต้น (จุดที่ 1) บนแถบสเกล 30 ม. ของภาพแผนที่</span>
+            <button onclick="cancelCalibration()" class="ml-2 bg-slate-900 text-white px-2 py-0.5 rounded-lg text-[11px]">ยกเลิก</button>
+          </div>
         </div>
 
-        <!-- Bottom Left Zoom & History Controls -->
-        <div class="absolute bottom-3 left-3 flex items-center gap-1 bg-white/95 backdrop-blur border border-slate-200 p-1.5 rounded-xl shadow-md">
-          <button onclick="undo()" title="ย้อนกลับ (Ctrl+Z)" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-700">
-            <i data-lucide="undo-2" class="w-4 h-4"></i>
-          </button>
-          <button onclick="redo()" title="ทำซ้ำ (Ctrl+Y)" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-700">
-            <i data-lucide="redo-2" class="w-4 h-4"></i>
-          </button>
-          <div class="w-[1px] h-4 bg-slate-200 mx-0.5"></div>
-          <button onclick="zoomCanvas(1.2)" title="ซูมเข้า" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-700">
-            <i data-lucide="zoom-in" class="w-4 h-4"></i>
-          </button>
-          <span id="zoomLevelText" class="text-xs font-semibold text-slate-700 px-1.5 min-w-[46px] text-center">100%</span>
-          <button onclick="zoomCanvas(0.8)" title="ซูมออก" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-700">
-            <i data-lucide="zoom-out" class="w-4 h-4"></i>
-          </button>
-          <div class="w-[1px] h-4 bg-slate-200 mx-0.5"></div>
-          <button onclick="resetCamera2D()" title="จัดกึ่งกลางผัง" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-700">
-            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+        <!-- Bottom Left Zoom & Quick Perimeter Controls -->
+        <div class="absolute bottom-3 left-3 flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 bg-white/95 backdrop-blur border border-slate-200 p-1.5 rounded-xl shadow-md">
+            <button onclick="zoomCanvas(1.2)" title="ซูมเข้า" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-700">
+              <i data-lucide="zoom-in" class="w-4 h-4"></i>
+            </button>
+            <span id="zoomLevelText" class="text-xs font-semibold text-slate-700 px-1.5 min-w-[46px] text-center">100%</span>
+            <button onclick="zoomCanvas(0.8)" title="ซูมออก" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-700">
+              <i data-lucide="zoom-out" class="w-4 h-4"></i>
+            </button>
+            <div class="w-[1px] h-4 bg-slate-200 mx-0.5"></div>
+            <button onclick="resetCamera2D()" title="จัดกึ่งกลางผัง" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-700">
+              <i data-lucide="maximize-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <button onclick="autoClosePerimeter()" class="bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700 px-3 py-2 rounded-xl shadow-md text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+            <span>สร้างกำแพงและพื้นล้อมรอบ 4 ด้านอัตโนมัติ</span>
           </button>
         </div>
       </div>
 
-      <!-- 3D REALISTIC VIEW -->
+      <!-- 3D VIEWPORT (BIRD'S-EYE SATELLITE & STREET VIEW) -->
       <div id="view3DContainer" class="w-full h-full relative hidden bg-sky-200">
         <div id="threeCanvasWrapper" class="w-full h-full"></div>
 
-        <!-- Top 3D Camera Presets Bar -->
-        <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          <div class="bg-slate-900/85 backdrop-blur text-white border border-slate-700 px-3 py-1.5 rounded-xl shadow-lg flex flex-wrap items-center gap-1.5 pointer-events-auto">
-            <span class="text-[11px] font-semibold text-emerald-400 mr-1 flex items-center gap-1">
-              <i data-lucide="camera" class="w-3.5 h-3.5"></i> มุมกล้อง 3D:
-            </span>
-            <button onclick="setCameraPreset3D('drone')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-emerald-600 transition">
-              🛸 มุมสูง (Drone View)
-            </button>
-            <button onclick="setCameraPreset3D('eye')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-emerald-600 transition">
-              🚶 มุมเดินชมระดับสายตา (Eye-Level Walkthrough)
-            </button>
-            <button onclick="setCameraPreset3D('reset')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 transition">
-              🔄 รีเซ็ตมุมกล้อง
-            </button>
+        <!-- Google Street View Top-Left Location Card (Visible in STREET mode) -->
+        <div id="streetViewHUD" class="hidden absolute top-3 left-3 bg-slate-950/90 backdrop-blur text-white p-3.5 rounded-xl shadow-2xl border border-slate-800 w-72 z-20">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-sm font-bold text-white leading-snug">324 ซอย เอกอุดร</div>
+              <div class="text-[11px] text-slate-300">ตำบล หลักหก อำเภอเมืองปทุมธานี ปทุมธานี</div>
+            </div>
+            <span class="bg-amber-500 text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded-full">Street View</span>
           </div>
-
-          <div class="hidden md:flex bg-white/90 backdrop-blur border border-slate-200 px-3 py-1.5 rounded-xl shadow-sm text-[11px] text-slate-600 items-center gap-2 pointer-events-auto">
-            <span>คลิกซ้ายลาก: หมุนรอบทิศ • คลิกขวาลาก: เลื่อนตำแหน่ง • ลูกกลิ้ง: ซูมเข้า-ออก</span>
+          <div class="mt-2.5 pt-2 border-t border-slate-800 flex items-center gap-2 text-[11px] text-emerald-400">
+            <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+            <span>หน้าซุ้มประตูโรงเรียนเซนต์โยเซฟเมืองเอก</span>
+          </div>
+          <div class="mt-1.5 text-[10px] text-slate-400">
+            ลากเมาส์เพื่อหันมองรอบตัว 360° • กด W A S D หรือลูกศรเพื่อเดิน
           </div>
         </div>
 
-        <!-- Bottom Sun Time Slider (07:00 - 17:30) -->
-        <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur border border-slate-200 px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-3">
+        <!-- Google Street View Bottom-Left Live 2D Minimap (Visible in STREET mode) -->
+        <div id="streetMinimapBox" class="hidden absolute bottom-3 left-3 bg-white p-1.5 rounded-xl shadow-2xl border-2 border-slate-800 z-20">
+          <canvas id="streetMinimapCanvas" width="180" height="140" class="rounded-lg block"></canvas>
+          <div class="text-[10px] font-semibold text-center text-slate-700 mt-1">แผนที่นำทาง & ทิศทางกล้อง (2D Minimap)</div>
+        </div>
+
+        <!-- 3D Bird's-Eye Camera Presets Bar (Visible in 3D mode) -->
+        <div id="birdEyeHUD" class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="bg-slate-900/85 backdrop-blur text-white border border-slate-700 px-3 py-1.5 rounded-xl shadow-lg flex flex-wrap items-center gap-1.5 pointer-events-auto">
+            <span class="text-[11px] font-semibold text-emerald-400 mr-1 flex items-center gap-1">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i> มุมมอง 3D:
+            </span>
+            <button onclick="setCameraPreset3D('satellite')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              🛰️ มุมสูงดาวเทียม (Satellite Top)
+            </button>
+            <button onclick="setCameraPreset3D('drone')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 transition">
+              🛸 มุมโดรนเฉียง 45° (Drone 3D)
+            </button>
+            <button onclick="setViewMode('STREET')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition">
+              🚶 ลงเดินระดับถนน (Street View)
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Right Sun Time Slider (06:30 - 18:00) -->
+        <div class="absolute bottom-3 right-3 bg-white/95 backdrop-blur border border-slate-200 px-4 py-2 rounded-2xl shadow-lg flex items-center gap-3 z-20">
           <div class="bg-amber-100 text-amber-600 p-1.5 rounded-lg">
             <i data-lucide="sun" class="w-4 h-4"></i>
           </div>
           <div class="flex flex-col">
-            <div class="flex items-center justify-between gap-4 mb-1">
-              <label for="sunTimeSlider" class="text-xs font-semibold text-slate-700">จำลองเวลาแสงแดด & เงาตกกระทบ:</label>
-              <span id="sunTimeLabel" class="text-xs font-bold font-mono text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">10:30 น.</span>
+            <div class="flex items-center justify-between gap-3 mb-0.5">
+              <label for="sunTimeSlider" class="text-[11px] font-semibold text-slate-700">แสงแดด & เงา:</label>
+              <span id="sunTimeLabel" class="text-[11px] font-bold font-mono text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">11:00 น.</span>
             </div>
-            <input id="sunTimeSlider" type="range" min="7" max="17.5" step="0.5" value="10.5" oninput="updateSunTime(parseFloat(this.value))" class="w-48 sm:w-60 accent-amber-500 cursor-pointer" />
+            <input id="sunTimeSlider" type="range" min="6.5" max="18" step="0.5" value="11" oninput="updateSunTime(parseFloat(this.value))" class="w-36 sm:w-44 accent-amber-500 cursor-pointer" />
           </div>
         </div>
       </div>
     </main>
 
     <!-- RIGHT SIDEBAR: PROPERTIES & REAL-TIME BOQ ESTIMATOR -->
-    <aside class="w-full lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col z-10 max-h-[36vh] lg:max-h-full overflow-y-auto">
+    <aside class="w-full lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col z-20 max-h-[36vh] lg:max-h-full overflow-y-auto">
 
       <!-- Selected Item Inspector -->
       <div class="p-3.5 border-b border-slate-200">
@@ -240,8 +297,8 @@
           </div>
         </div>
 
-        <div id="noSelectionState" class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-3.5 text-center">
-          <p class="text-xs text-slate-500">คลิกเลือกวัตถุบนผัง 2D เพื่อแก้ไขตำแหน่ง ขนาด (ม.) องศา และวัสดุ</p>
+        <div id="noSelectionState" class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-3 text-center">
+          <p class="text-xs text-slate-500">คลิกเลือกอาคาร ซุ้มประตู หรือแนวรั้วบนผัง 2D เพื่อปรับตำแหน่ง ขนาด และองศาให้ลงล็อก</p>
         </div>
 
         <div id="inspectorForm" class="hidden space-y-2 text-xs">
@@ -272,7 +329,7 @@
             </div>
             <div>
               <label class="block text-slate-500 mb-0.5">สูง 3D (ม.)</label>
-              <input type="number" step="0.2" min="0.05" id="propHeight3D" onchange="updateSelectedProp('zHeight', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
+              <input type="number" step="0.5" min="0.05" id="propHeight3D" onchange="updateSelectedProp('zHeight', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
             </div>
           </div>
 
@@ -281,11 +338,11 @@
               <label class="block text-slate-500 mb-0.5">หมุน (องศา °)</label>
               <div class="flex items-center gap-1">
                 <input type="number" step="15" id="propRotation" onchange="updateSelectedProp('rotation', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
-                <button onclick="rotateSelectedBy(45)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold text-slate-700">+45°</button>
+                <button onclick="rotateSelected90Clean()" title="หมุน 90° แบบสลับกว้าง-ยาวให้ตรงบล็อก" class="px-2 py-1 bg-emerald-100 hover:bg-emerald-200 rounded-lg font-semibold text-emerald-800 whitespace-nowrap">+90°</button>
               </div>
             </div>
             <div>
-              <label class="block text-slate-500 mb-0.5">สี / วัสดุหลัก</label>
+              <label class="block text-slate-500 mb-0.5">สีวัสดุหลัก</label>
               <div class="flex items-center gap-1.5">
                 <input type="color" id="propColor" oninput="updateSelectedProp('color', this.value)" class="w-8 h-7 p-0.5 bg-white border border-slate-200 rounded-lg cursor-pointer" />
                 <span id="propAreaBadge" class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-1 rounded-lg font-mono font-semibold flex-1 text-center">0 ตร.ม.</span>
@@ -295,12 +352,12 @@
         </div>
       </div>
 
-      <!-- LIVE BOQ & BUDGET ESTIMATOR TABLE -->
+      <!-- LIVE BOQ & SITE SUMMARY -->
       <div class="p-3.5 flex-1 bg-slate-50/70">
-        <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center justify-between mb-2">
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
             <i data-lucide="calculator" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <span>ตารางสรุปปริมาณงาน (Live BOQ)</span>
+            <span>สรุปปริมาณงาน & พื้นที่โครงการ</span>
           </h2>
           <span id="boqItemCount" class="text-[10px] font-semibold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">0 รายการ</span>
         </div>
@@ -309,36 +366,31 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-100 border-b border-slate-200 text-[11px] text-slate-600">
-                <th class="py-1.5 px-2.5 font-semibold">รายการงาน</th>
+                <th class="py-1.5 px-2.5 font-semibold">หมวดงาน</th>
                 <th class="py-1.5 px-2 font-semibold text-right">ปริมาณ</th>
                 <th class="py-1.5 px-2.5 font-semibold text-right">งบประมาณ</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-[11px]">
               <tr>
-                <td class="py-1.5 px-2.5 text-slate-700">🏫 พื้นที่อาคารเรียน</td>
+                <td class="py-1.5 px-2.5 text-slate-700">🏫 อาคารเรียน & โรงยิม</td>
                 <td id="boqBuilding" class="py-1.5 px-2 text-right font-mono font-semibold">0 ตร.ม.</td>
                 <td id="costBuilding" class="py-1.5 px-2.5 text-right font-mono text-slate-600">0</td>
               </tr>
               <tr>
-                <td class="py-1.5 px-2.5 text-slate-700">🌱 พื้นหญ้าเทียม/สวน</td>
+                <td class="py-1.5 px-2.5 text-slate-700">🌱 สนามกีฬา & สวน</td>
                 <td id="boqTurf" class="py-1.5 px-2 text-right font-mono font-semibold text-emerald-700">0 ตร.ม.</td>
                 <td id="costTurf" class="py-1.5 px-2.5 text-right font-mono text-slate-600">0</td>
               </tr>
               <tr>
-                <td class="py-1.5 px-2.5 text-slate-700">🧱 กำแพงรั้ว & ประตู</td>
+                <td class="py-1.5 px-2.5 text-slate-700">🏛️ ซุ้มประตู & กำแพงรอบด้าน</td>
                 <td id="boqFence" class="py-1.5 px-2 text-right font-mono font-semibold">0 ม.</td>
                 <td id="costFence" class="py-1.5 px-2.5 text-right font-mono text-slate-600">0</td>
               </tr>
               <tr>
-                <td class="py-1.5 px-2.5 text-slate-700">🚗 ช่องจอดรถรวม</td>
+                <td class="py-1.5 px-2.5 text-slate-700">🚗 ลานจอดรถรวม</td>
                 <td id="boqParking" class="py-1.5 px-2 text-right font-mono font-semibold text-sky-700">0 คัน</td>
                 <td id="costParking" class="py-1.5 px-2.5 text-right font-mono text-slate-600">0</td>
-              </tr>
-              <tr>
-                <td class="py-1.5 px-2.5 text-slate-700">🪴 แปลงผัก & ชั้นกระถาง</td>
-                <td id="boqGardenUnits" class="py-1.5 px-2 text-right font-mono font-semibold text-amber-700">0 ชุด</td>
-                <td id="costGardenUnits" class="py-1.5 px-2.5 text-right font-mono text-slate-600">0</td>
               </tr>
             </tbody>
             <tfoot>
@@ -350,35 +402,14 @@
           </table>
         </div>
 
-        <div class="mt-3 p-2.5 rounded-xl bg-slate-800 text-slate-200 text-[11px] leading-relaxed">
-          <div class="font-semibold text-emerald-400 mb-0.5 flex items-center gap-1">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> โหมดจำลอง 3 มิติสมจริง (PBR 3D)
+        <div class="mt-3 p-2.5 rounded-xl bg-slate-900 text-slate-200 text-[11px] leading-relaxed">
+          <div class="font-semibold text-amber-400 mb-0.5 flex items-center gap-1">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i> ทดลองโหมด Street View 3D
           </div>
-          <p class="text-slate-300">คลิก <b>"3D Realistic View"</b> ด้านบนเพื่อดูพื้นผิวหญ้าเทียม ปูนฉาบ กระเบื้องหลังคา แปลงผักสวนครัว และชั้นกระถางดอกไม้ริมกำแพงแบบ 360°</p>
+          <p class="text-slate-300">กดปุ่ม <b>"3D Street View (ระดับสายตา)"</b> ด้านบนเพื่อลงไปยืนมองซุ้มประตูโรงเรียนเซนต์โยเซฟเมืองเอก ป้ายชื่อโรงเรียน และทางเท้ากระเบื้องแดงจากซอยเอกอุดรจริง</p>
         </div>
       </div>
     </aside>
-  </div>
-
-  <!-- BOQ DETAILED MODAL & CUSTOM DIALOG -->
-  <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-5 transform transition-all">
-      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
-          <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-          </div>
-          <h3 id="modalTitle" class="font-bold text-slate-800 text-base">สรุป BOQ & ประมาณราคาโครงการ</h3>
-        </div>
-        <button onclick="closeModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div id="modalBody" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5 max-h-[60vh] overflow-y-auto"></div>
-      <div id="modalButtons" class="flex justify-end gap-2">
-        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">ปิดหน้าต่าง</button>
-      </div>
-    </div>
   </div>
 
   <!-- TOAST NOTIFICATION -->
@@ -389,227 +420,278 @@
 
   <script>
     // =========================================================================
-    // 1. OBJECT LIBRARY CATALOG (4 CATEGORIES + PERIMETER AGRICULTURE GARDEN)
+    // 1. ARCHITECTURAL & SATELLITE OBJECT LIBRARY
     // =========================================================================
     const OBJECT_CATALOG = {
+      buildings: [
+        {
+          type: 'school_hip_4f',
+          category: 'buildings',
+          subType: 'school_hip',
+          name: 'อาคารเรียนหลักทรงปั้นหยา (4 ชั้น)',
+          w: 36, h: 12, zHeight: 15.0,
+          color: '#f5efe6',
+          roofColor: '#8c4a32',
+          floors: 4,
+          desc: '36x12ม. หลังคาปั้นหยาแดงอิฐ'
+        },
+        {
+          type: 'school_hip_3f',
+          category: 'buildings',
+          subType: 'school_hip',
+          name: 'อาคารเรียนปีกข้าง (3 ชั้น)',
+          w: 24, h: 10, zHeight: 11.5,
+          color: '#f5efe6',
+          roofColor: '#8c4a32',
+          floors: 3,
+          desc: '24x10ม. วางต่อมุมเป็นรูปตัว L/U'
+        },
+        {
+          type: 'gym_dome',
+          category: 'buildings',
+          subType: 'gym_dome',
+          name: 'โดมโรงยิมอเนกประสงค์หลังคาโค้ง',
+          w: 28, h: 18, zHeight: 11.0,
+          color: '#e2e8f0',
+          roofColor: '#cbd5e1',
+          floors: 1,
+          desc: '28x18ม. หลังคาโค้งขนาดใหญ่ริมคลอง'
+        },
+        {
+          type: 'guardhouse_pavilion',
+          category: 'buildings',
+          subType: 'guardhouse',
+          name: 'ศาลาป้อมยาม & จุดรับ-ส่ง',
+          w: 4, h: 3.5, zHeight: 3.8,
+          color: '#f5efe6',
+          roofColor: '#8c4a32',
+          floors: 1,
+          desc: '4x3.5ม. หลังคาปั้นหยา'
+        }
+      ],
+      gate_fence: [
+        {
+          type: 'st_joseph_gate',
+          category: 'gate_fence',
+          subType: 'st_joseph_gate',
+          name: 'ซุ้มประตูโรงเรียนเซนต์โยเซฟฯ + ป้ายชื่อ',
+          w: 22, h: 2.5, zHeight: 5.5,
+          color: '#f3e5d0',
+          desc: 'ประตูเหล็กดัดยอดทอง + เสาซุ้มยอดกรงเหล็ก + ป้ายชื่อโรงเรียน'
+        },
+        {
+          type: 'concrete_wall',
+          category: 'gate_fence',
+          subType: 'wall_solid',
+          name: 'กำแพงรั้วปูนฉาบ + เสาหัวบัว',
+          w: 20, h: 0.5, zHeight: 2.5,
+          color: '#f3e5d0',
+          desc: 'ยาว 20ม. สูง 2.5ม. กำแพงรอบเขตโรงเรียน'
+        },
+        {
+          type: 'canal_retaining_wall',
+          category: 'gate_fence',
+          subType: 'canal_wall',
+          name: 'เขื่อนกั้นคลอง + รั้วกันตก',
+          w: 24, h: 0.6, zHeight: 1.8,
+          color: '#94a3b8',
+          desc: 'ยาว 24ม. แนวกำแพงติดคลองระบายน้ำ'
+        },
+        {
+          type: 'wrought_iron_fence',
+          category: 'gate_fence',
+          subType: 'iron_fence',
+          name: 'รั้วเหล็กดัดสีดำยอดแหลมทอง',
+          w: 14, h: 0.4, zHeight: 2.3,
+          color: '#1e293b',
+          desc: 'ยาว 14ม. รั้วโปร่งฐานปูน'
+        },
+        {
+          type: 'red_tile_sidewalk',
+          category: 'gate_fence',
+          subType: 'red_sidewalk',
+          name: 'ทางเท้ากระเบื้องแดงขอบคันหิน',
+          w: 24, h: 2.5, zHeight: 0.15,
+          color: '#c2594b',
+          desc: '24x2.5ม. ทางเท้าหน้าโรงเรียนพร้อมกรวยจราจร'
+        }
+      ],
       garden: [
+        {
+          type: 'basketball_court',
+          category: 'garden',
+          subType: 'basketball',
+          name: 'สนามบาสเกตบอลกลางแจ้ง',
+          w: 16, h: 28, zHeight: 0.06,
+          color: '#2e6f40',
+          desc: '16x28ม. พื้นเขียวตีเส้นขาวพร้อมแป้นบาส'
+        },
+        {
+          type: 'artificial_turf',
+          category: 'garden',
+          subType: 'turf',
+          name: 'สนามหญ้า & พื้นที่สีเขียว',
+          w: 16, h: 12, zHeight: 0.04,
+          color: '#22c55e',
+          desc: '16x12ม. พื้นหญ้าเขียวสมจริง'
+        },
         {
           type: 'veg_bed',
           category: 'garden',
           subType: 'veg_bed',
-          name: 'แปลงผักยกสูงขอบไม้',
-          w: 8, h: 1.2, zHeight: 0.45,
+          name: 'แปลงผักยกสูงขอบไม้ (สวนเกษตร)',
+          w: 10, h: 1.2, zHeight: 0.45,
           color: '#78350f',
-          desc: '8x1.2ม. พร้อมป้ายพริก/มะเขือเทศ'
+          desc: '10x1.2ม. พร้อมป้ายพริก/มะเขือเทศ'
         },
         {
           type: 'pot_rack_3tier',
           category: 'garden',
           subType: 'pot_rack',
           name: 'ชั้นวางกระถางต้นไม้ 3 ชั้น',
-          w: 8, h: 0.9, zHeight: 1.5,
+          w: 10, h: 1.0, zHeight: 1.5,
           color: '#b45309',
-          desc: '8x0.9ม. วางเรียงริมกำแพงรั้ว'
+          desc: '10x1ม. วางเรียงริมกำแพง'
         },
         {
-          type: 'artificial_turf',
+          type: 'parking_bay',
           category: 'garden',
-          subType: 'turf',
-          name: 'พื้นหญ้าเทียม / สนามหญ้า',
-          w: 12, h: 4, zHeight: 0.04,
-          color: '#22c55e',
-          desc: '12x4ม. พื้นผิวหญ้าเขียวสมจริง'
-        },
-        {
-          type: 'green_nursery',
-          category: 'garden',
-          subType: 'nursery',
-          name: 'เรือนเพาะชำตาข่ายเขียว',
-          w: 2.5, h: 2.5, zHeight: 2.2,
-          color: '#15803d',
-          desc: '2.5x2.5ม. โรงเรือนสแลนเขียว'
+          subType: 'parking',
+          name: 'ลานจอดรถพร้อมเส้นตีช่อง',
+          w: 15, h: 6, zHeight: 0.06,
+          color: '#64748b',
+          slots: 6,
+          desc: '15x6ม. ช่องจอดรถ + โมเดลรถ 3 มิติ'
         },
         {
           type: 'tree_shade',
           category: 'garden',
           subType: 'tree',
           name: 'ต้นไม้ใหญ่ให้ร่มเงา',
-          w: 3.5, h: 3.5, zHeight: 6.5,
-          color: '#16a34a',
-          desc: 'ทรงพุ่ม 3.5ม. ร่มรื่น'
-        },
-        {
-          type: 'hedge_shrub',
-          category: 'garden',
-          subType: 'shrub',
-          name: 'พุ่มไม้ประดับริมรั้ว',
-          w: 5, h: 0.8, zHeight: 0.9,
-          color: '#4ade80',
-          desc: 'ยาว 5ม. ตัดแต่งแนวสวน'
-        }
-      ],
-      buildings: [
-        {
-          type: 'school_2f',
-          category: 'buildings',
-          subType: 'school_2f',
-          name: 'อาคารเรียน 2 ชั้น',
-          w: 24, h: 9, zHeight: 8.0,
-          color: '#f5f0e6',
-          roofColor: '#78716c',
-          floors: 2,
-          desc: '24x9ม. หลังคากระเบื้องลอนคู่'
-        },
-        {
-          type: 'canteen_hall',
-          category: 'buildings',
-          subType: 'hall',
-          name: 'อาคารอเนกประสงค์ / โรงอาหาร',
-          w: 18, h: 12, zHeight: 6.5,
-          color: '#fef3c7',
-          roofColor: '#b45309',
-          floors: 1,
-          desc: '18x12ม. โถงกว้างหลังคาปั้นหยา'
-        },
-        {
-          type: 'guardhouse_gate',
-          category: 'buildings',
-          subType: 'guardhouse',
-          name: 'ป้อมยาม / ซุ้มประตู',
-          w: 3.5, h: 3.0, zHeight: 3.2,
-          color: '#e2e8f0',
-          roofColor: '#0284c7',
-          floors: 1,
-          desc: '3.5x3.0ม. จุดคัดกรองทางเข้า'
-        }
-      ],
-      parking: [
-        {
-          type: 'parking_bay',
-          category: 'parking',
-          subType: 'parking',
-          name: 'ลานจอดรถพร้อมเส้นตีช่อง',
-          w: 12.5, h: 5.5, zHeight: 0.06,
-          color: '#94a3b8',
-          slots: 5,
-          desc: '12.5x5.5ม. (ปรับจำนวนช่องอัตโนมัติ)'
-        },
-        {
-          type: 'asphalt_road',
-          category: 'parking',
-          subType: 'road',
-          name: 'ถนนลาดยาง / คอนกรีต',
-          w: 20, h: 6, zHeight: 0.05,
-          color: '#64748b',
-          desc: '20x6ม. ถนน 2 เลนพร้อมเส้นแบ่ง'
-        },
-        {
-          type: 'concrete_walkway',
-          category: 'parking',
-          subType: 'walkway',
-          name: 'ทางเดินปูแผ่นคอนกรีต',
-          w: 10, h: 1.8, zHeight: 0.08,
-          color: '#cbd5e1',
-          desc: '10x1.8ม. ทางเท้าคอนกรีต'
-        },
-        {
-          type: 'crosswalk',
-          category: 'parking',
-          subType: 'crosswalk',
-          name: 'ทางม้าลายข้ามถนน',
-          w: 3.5, h: 6, zHeight: 0.06,
-          color: '#475569',
-          desc: '3.5x6ม. ทางข้ามปลอดภัย'
-        }
-      ],
-      fences: [
-        {
-          type: 'concrete_wall',
-          category: 'fences',
-          subType: 'wall_solid',
-          name: 'กำแพงรั้วปูนทึบ',
-          w: 16, h: 0.35, zHeight: 2.3,
-          color: '#f1ebe1',
-          desc: 'ยาว 16ม. สูง 2.3ม. เสาปูนฉาบ'
-        },
-        {
-          type: 'steel_brick_fence',
-          category: 'fences',
-          subType: 'fence_steel',
-          name: 'รั้วเหล็กโปร่งเสาปูน',
-          w: 12, h: 0.35, zHeight: 2.1,
-          color: '#334155',
-          desc: 'ยาว 12ม. รั้วเหล็กสลับเสาปูน'
-        },
-        {
-          type: 'sliding_gate',
-          category: 'fences',
-          subType: 'gate_slide',
-          name: 'ประตูรั้วบานเลื่อน',
-          w: 6, h: 0.4, zHeight: 2.2,
-          color: '#1e293b',
-          desc: 'กว้าง 6ม. ประตูทางเข้าหลัก'
+          w: 5, h: 5, zHeight: 8.5,
+          color: '#15803d',
+          desc: 'ทรงพุ่มใหญ่ 5ม. รอบแนวรั้ว'
         }
       ]
     };
 
     const CATEGORY_TITLES = {
-      garden: 'สวนเกษตร & ภูมิทัศน์ริมรั้ว',
-      buildings: 'อาคาร & โรงเรียน (Buildings)',
-      parking: 'ลานจอดรถ & ถนน (Parking)',
-      fences: 'รั้ว & ประตู (Fence & Gates)'
+      buildings: 'อาคารเรียน & โดมโรงยิม',
+      gate_fence: 'ซุ้มประตูโรงเรียนเซนต์โยเซฟฯ & รั้ว',
+      garden: 'สนามบาส สวนเกษตร & ลานจอดรถ',
+      perimeter: 'ตั้งค่ากำแพงและพื้นรอบด้าน (4 ด้าน)',
+      satellite: 'ภาพถ่ายดาวเทียม & ปรับสเกล Google Maps'
     };
 
     // =========================================================================
-    // 2. APPLICATION STATE & UNDO/REDO HISTORY
+    // 2. APPLICATION STATE & RELIABLE UNDO / REDO STACK
     // =========================================================================
     let state = {
       items: [],
+      perimeter: {
+        enabled: true,
+        x: 16,
+        y: 16,
+        w: 56,
+        h: 68,
+        groundMaterial: 'asphalt', // 'asphalt' | 'concrete' | 'turf'
+        sides: {
+          north: 'gate_front',   // ด้านหน้าติดซอยเอกอุดร
+          east: 'canal_wall',    // ด้านตะวันออกติดคลอง
+          south: 'solid_wall',   // ด้านหลัง
+          west: 'solid_wall'     // ด้านตะวันตกติดซอยเอกอุดร 1
+        }
+      },
+      satellite: {
+        showContext: true,
+        imageDataUrl: null,
+        imgObj: null,
+        x: 0,
+        y: 0,
+        w: 110,
+        h: 90,
+        opacity: 0.72,
+        rotation: 0
+      },
       selectedId: null,
       hoveredId: null,
-      viewMode: '2D',
-      snapToGrid: true,
-      pixelsPerMeter: 20,
-      panX: 0,
-      panY: 0,
-      currentCategory: 'garden',
-      spacePressed: false
+      viewMode: '2D', // '2D' | '3D' | 'STREET'
+      snapStep: 1.0,
+      pixelsPerMeter: 10,
+      panX: 80,
+      panY: 40,
+      currentCategory: 'buildings',
+      currentPreset: 'st_joseph',
+      spacePressed: false,
+      alignGuides: []
     };
 
+    // Street View Camera State
+    let streetCam = {
+      x: 42,      // On Soi Ek Udon in front of gate
+      y: 1.65,    // Eye level height (m)
+      z: 6.5,     // North of front gate
+      yaw: Math.PI, // Facing South towards the school gate (+Z)
+      pitch: 0.03
+    };
+    let keysPressed = {};
+
+    // Undo/Redo Stack
     let historyStack = [];
     let historyIndex = -1;
 
+    function cloneFullProject() {
+      return JSON.stringify({
+        items: state.items,
+        perimeter: state.perimeter
+      });
+    }
+
     function pushHistory() {
-      const snap = JSON.stringify(state.items);
+      const snap = cloneFullProject();
       if (historyIndex >= 0 && historyStack[historyIndex] === snap) return;
       historyStack = historyStack.slice(0, historyIndex + 1);
       historyStack.push(snap);
-      if (historyStack.length > 40) historyStack.shift();
+      if (historyStack.length > 50) historyStack.shift();
       else historyIndex++;
+      updateUndoRedoButtons();
     }
 
     function undo() {
       if (historyIndex > 0) {
         historyIndex--;
-        state.items = JSON.parse(historyStack[historyIndex]);
+        const restored = JSON.parse(historyStack[historyIndex]);
+        state.items = restored.items;
+        state.perimeter = restored.perimeter;
         state.selectedId = null;
+        updateUndoRedoButtons();
         syncAll();
-        showToast('ย้อนกลับ (Undo)');
+        showToast('ย้อนกลับ (Undo) สำเร็จ');
       }
     }
 
     function redo() {
       if (historyIndex < historyStack.length - 1) {
         historyIndex++;
-        state.items = JSON.parse(historyStack[historyIndex]);
+        const restored = JSON.parse(historyStack[historyIndex]);
+        state.items = restored.items;
+        state.perimeter = restored.perimeter;
         state.selectedId = null;
+        updateUndoRedoButtons();
         syncAll();
-        showToast('ทำซ้ำ (Redo)');
+        showToast('ทำซ้ำ (Redo) สำเร็จ');
       }
     }
 
+    function updateUndoRedoButtons() {
+      const bUndo = document.getElementById('btnUndo');
+      const bRedo = document.getElementById('btnRedo');
+      if (bUndo) bUndo.disabled = historyIndex <= 0;
+      if (bRedo) bRedo.disabled = historyIndex >= historyStack.length - 1;
+    }
+
     // =========================================================================
-    // 3. LEFT PALETTE UI
+    // 3. LEFT SIDEBAR RENDERER (5 TABS)
     // =========================================================================
     function switchCategory(cat) {
       state.currentCategory = cat;
@@ -618,32 +700,386 @@
         btn.classList.add('text-slate-600', 'font-medium');
       });
       const active = document.getElementById(`tab-${cat}`);
-      active.classList.add('bg-white', 'text-emerald-700', 'shadow-xs', 'font-semibold');
-      active.classList.remove('text-slate-600', 'font-medium');
+      if (active) {
+        active.classList.add('bg-white', 'text-emerald-700', 'shadow-xs', 'font-semibold');
+        active.classList.remove('text-slate-600', 'font-medium');
+      }
       document.getElementById('categoryTitleText').textContent = CATEGORY_TITLES[cat];
-      renderPalette();
+      renderLeftSidebar();
     }
 
-    function renderPalette() {
-      const container = document.getElementById('paletteContainer');
-      const list = OBJECT_CATALOG[state.currentCategory] || [];
-      container.innerHTML = list.map((item, idx) => `
-        <button onclick="addItemFromCatalog('${state.currentCategory}', ${idx})"
-          class="group flex flex-col items-start p-2.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/40 transition-all text-left shadow-2xs active:scale-95">
-          <div class="w-full flex items-center justify-between mb-1.5">
-            <span class="w-4 h-4 rounded-md border border-black/15 shadow-inner inline-block" style="background-color: ${item.color}"></span>
-            <span class="text-[10px] font-semibold text-slate-400 group-hover:text-emerald-600">+ วางลงผัง</span>
+    function renderLeftSidebar() {
+      const body = document.getElementById('leftSidebarBody');
+      const cat = state.currentCategory;
+
+      if (cat === 'perimeter') {
+        const p = state.perimeter;
+        body.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+              <div class="font-bold flex items-center gap-1.5 mb-1">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                <span>ระบบกำแพงและพื้นล้อมรอบ 4 ด้าน</span>
+              </div>
+              <p class="text-[11px] text-emerald-800 leading-relaxed">เชื่อมต่อมุมทั้ง 4 ด้านเป็นแนวปิดสนิทพร้อมเสาปูนเข้ามุมอัตโนมัติ ไม่มีช่องโหว่</p>
+            </div>
+
+            <label class="flex items-center justify-between p-2 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
+              <span class="font-semibold text-slate-700">เปิดใช้งานขอบเขตที่ดิน & กำแพง</span>
+              <input type="checkbox" ${p.enabled ? 'checked' : ''} onchange="updatePerimeterField('enabled', this.checked)" class="accent-emerald-600 w-4 h-4" />
+            </label>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-500 mb-0.5">มุมซ้ายบน X (ม.)</label>
+                <input type="number" step="1" value="${p.x}" onchange="updatePerimeterField('x', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-500 mb-0.5">มุมซ้ายบน Y (ม.)</label>
+                <input type="number" step="1" value="${p.y}" onchange="updatePerimeterField('y', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-500 mb-0.5">กว้างแปลงที่ดิน (ม.)</label>
+                <input type="number" step="1" min="10" value="${p.w}" onchange="updatePerimeterField('w', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-500 mb-0.5">ยาวแปลงที่ดิน (ม.)</label>
+                <input type="number" step="1" min="10" value="${p.h}" onchange="updatePerimeterField('h', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">พื้นผิวลานหลักภายในแปลง</label>
+              <select onchange="updatePerimeterField('groundMaterial', this.value)" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-medium">
+                <option value="asphalt" ${p.groundMaterial === 'asphalt' ? 'selected' : ''}>🛣️ พื้นลาดยางมะตอย / ลานโรงเรียน</option>
+                <option value="concrete" ${p.groundMaterial === 'concrete' ? 'selected' : ''}>⬜ พื้นคอนกรีตขัดหยาบ</option>
+                <option value="turf" ${p.groundMaterial === 'turf' ? 'selected' : ''}>🌱 พื้นสนามหญ้าเขียว</option>
+              </select>
+            </div>
+
+            <div class="space-y-2 pt-1 border-t border-slate-200">
+              <div class="font-bold text-slate-700">กำหนดรูปแบบรั้วแต่ละด้าน:</div>
+              ${renderSideSelect('north', 'ด้านเหนือ (หน้าซอยเอกอุดร)', p.sides.north)}
+              ${renderSideSelect('east', 'ด้านตะวันออก (ติดคลองระบายน้ำ)', p.sides.east)}
+              ${renderSideSelect('south', 'ด้านใต้ (หลังโรงเรียน)', p.sides.south)}
+              ${renderSideSelect('west', 'ด้านตะวันตก (ซอยเอกอุดร 1)', p.sides.west)}
+            </div>
+
+            <button onclick="autoClosePerimeter()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+              <i data-lucide="wand-2" class="w-4 h-4"></i>
+              <span>จัดกำแพงและพื้นให้พอดีกับอาคารทั้งหมด</span>
+            </button>
           </div>
-          <div class="text-xs font-semibold text-slate-800 leading-snug line-clamp-1">${item.name}</div>
-          <div class="text-[10px] text-slate-500 mt-0.5 leading-tight">${item.desc}</div>
-        </button>
-      `).join('');
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (cat === 'satellite') {
+        const s = state.satellite;
+        body.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-950">
+              <div class="font-bold flex items-center gap-1.5 mb-1">
+                <i data-lucide="satellite" class="w-4 h-4 text-sky-600"></i>
+                <span>ภาพถ่ายดาวเทียม Google Maps 1:1</span>
+              </div>
+              <p class="text-[11px] text-sky-800 leading-relaxed">อัปโหลดภาพแคปหน้าจอจาก Google Maps แล้วกดเทียบสเกล 30 ม. เพื่อวางผังทาบสถานที่จริง</p>
+            </div>
+
+            <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer transition shadow-xs">
+              <i data-lucide="upload" class="w-4 h-4 text-emerald-400"></i>
+              <span>อัปโหลดภาพแผนที่ดาวเทียม (.png/.jpg)</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleSatelliteUpload(event)" />
+            </label>
+
+            <button onclick="startScaleCalibration()" ${!s.imgObj ? 'disabled' : ''} class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold transition flex items-center justify-center gap-1.5">
+              <i data-lucide="ruler" class="w-4 h-4"></i>
+              <span>เทียบสเกล 30 ม. จากแถบวัดระยะแผนที่</span>
+            </button>
+
+            <div class="space-y-2 pt-2 border-t border-slate-200">
+              <div>
+                <div class="flex justify-between text-slate-600 mb-0.5">
+                  <span>ความโปร่งใสภาพดาวเทียม:</span>
+                  <span class="font-mono font-bold">${Math.round(s.opacity * 100)}%</span>
+                </div>
+                <input type="range" min="0.1" max="1" step="0.05" value="${s.opacity}" oninput="updateSatelliteField('opacity', parseFloat(this.value))" class="w-full accent-emerald-600" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-slate-500 mb-0.5">ตำแหน่งภาพ X (ม.)</label>
+                  <input type="number" step="1" value="${Math.round(s.x)}" onchange="updateSatelliteField('x', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-500 mb-0.5">ตำแหน่งภาพ Y (ม.)</label>
+                  <input type="number" step="1" value="${Math.round(s.y)}" onchange="updateSatelliteField('y', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-500 mb-0.5">ความกว้างภาพ (ม.)</label>
+                  <input type="number" step="2" value="${Math.round(s.w)}" onchange="updateSatelliteField('w', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-500 mb-0.5">ความสูงภาพ (ม.)</label>
+                  <input type="number" step="2" value="${Math.round(s.h)}" onchange="updateSatelliteField('h', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
+                </div>
+              </div>
+
+              ${s.imgObj ? `
+                <button onclick="clearSatelliteImage()" class="w-full py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-semibold transition">
+                  ลบรูปภาพดาวเทียมที่อัปโหลด
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const list = OBJECT_CATALOG[cat] || [];
+      body.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2">
+          ${list.map((item, idx) => `
+            <button onclick="addItemFromCatalog('${cat}', ${idx})"
+              class="group flex flex-col items-start p-2.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/40 transition-all text-left shadow-2xs active:scale-95">
+              <div class="w-full flex items-center justify-between mb-1.5">
+                <span class="w-4 h-4 rounded-md border border-black/15 shadow-inner inline-block" style="background-color: ${item.color}"></span>
+                <span class="text-[10px] font-semibold text-slate-400 group-hover:text-emerald-600">+ วางลงผัง</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-800 leading-snug line-clamp-2">${item.name}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5 leading-tight">${item.desc}</div>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderSideSelect(sideKey, label, currentVal) {
+      return `
+        <div>
+          <label class="block text-[11px] text-slate-500 mb-0.5">${label}</label>
+          <select onchange="updatePerimeterSide('${sideKey}', this.value)" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[11px] font-medium">
+            <option value="gate_front" ${currentVal === 'gate_front' ? 'selected' : ''}>🏛️ ซุ้มประตูโรงเรียน + รั้วเหล็กดัด + ทางเท้าแดง</option>
+            <option value="solid_wall" ${currentVal === 'solid_wall' ? 'selected' : ''}>🧱 กำแพงปูนทึบฉาบเรียบ + เสาหัวบัว</option>
+            <option value="canal_wall" ${currentVal === 'canal_wall' ? 'selected' : ''}>🌊 เขื่อนกั้นคลอง + รั้วกันตก</option>
+            <option value="iron_fence" ${currentVal === 'iron_fence' ? 'selected' : ''}>⚜️ รั้วเหล็กดัดสีดำยอดแหลมทอง</option>
+          </select>
+        </div>
+      `;
+    }
+
+    function updatePerimeterField(field, val) {
+      if (typeof val === 'number' && isNaN(val)) return;
+      state.perimeter[field] = val;
+      pushHistory();
+      syncAll();
+    }
+
+    function updatePerimeterSide(side, val) {
+      state.perimeter.sides[side] = val;
+      pushHistory();
+      syncAll();
+    }
+
+    function autoClosePerimeter() {
+      if (state.items.length > 0) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        state.items.forEach(it => {
+          minX = Math.min(minX, it.x);
+          minY = Math.min(minY, it.y);
+          maxX = Math.max(maxX, it.x + it.w);
+          maxY = Math.max(maxY, it.y + it.h);
+        });
+        const pad = 4;
+        state.perimeter.x = Math.floor(minX - pad);
+        state.perimeter.y = Math.floor(minY - pad);
+        state.perimeter.w = Math.ceil((maxX - minX) + pad * 2);
+        state.perimeter.h = Math.ceil((maxY - minY) + pad * 2);
+      }
+      state.perimeter.enabled = true;
+      pushHistory();
+      if (state.currentCategory === 'perimeter') renderLeftSidebar();
+      syncAll();
+      showToast('สร้างกำแพงและพื้นล้อมรอบ 4 ด้านเชื่อมต่อมุมสนิทแล้ว');
+    }
+
+    // =========================================================================
+    // 4. GOOGLE MAPS SATELLITE UPLOAD & 30M SCALE CALIBRATION
+    // =========================================================================
+    let calibrationState = {
+      active: false,
+      step: 0,
+      p1: null,
+      p2: null
+    };
+
+    function handleSatelliteUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          state.satellite.imageDataUrl = ev.target.result;
+          state.satellite.imgObj = img;
+          const aspect = img.height / img.width;
+          state.satellite.w = 110;
+          state.satellite.h = Math.round(110 * aspect);
+          state.satellite.x = -10;
+          state.satellite.y = -10;
+          renderLeftSidebar();
+          syncAll();
+          showToast('อัปโหลดภาพดาวเทียมสำเร็จ! กด "เทียบสเกล 30 ม." เพื่อตั้งมาตราส่วนจริง');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function clearSatelliteImage() {
+      state.satellite.imageDataUrl = null;
+      state.satellite.imgObj = null;
+      renderLeftSidebar();
+      syncAll();
+      showToast('ลบภาพดาวเทียมแล้ว');
+    }
+
+    function updateSatelliteField(field, val) {
+      if (isNaN(val)) return;
+      state.satellite[field] = val;
+      syncAll();
+    }
+
+    function toggleContextMap(checked) {
+      state.satellite.showContext = checked;
+      syncAll();
+    }
+
+    function startScaleCalibration() {
+      if (!state.satellite.imgObj) return;
+      setViewMode('2D');
+      calibrationState = { active: true, step: 1, p1: null, p2: null };
+      document.getElementById('calibrationBanner').classList.remove('hidden');
+      document.getElementById('calibrationStepText').textContent = 'คลิกจุดที่ 1 (ปลายซ้ายของแถบสเกล 30 ม. บนภาพแผนที่)';
+    }
+
+    function cancelCalibration() {
+      calibrationState = { active: false, step: 0, p1: null, p2: null };
+      document.getElementById('calibrationBanner').classList.add('hidden');
+      draw2D();
+    }
+
+    function handleCalibrationClick(worldPos) {
+      if (calibrationState.step === 1) {
+        calibrationState.p1 = worldPos;
+        calibrationState.step = 2;
+        document.getElementById('calibrationStepText').textContent = 'คลิกจุดที่ 2 (ปลายขวาของแถบสเกล 30 ม. บนภาพแผนที่)';
+        draw2D();
+      } else if (calibrationState.step === 2) {
+        calibrationState.p2 = worldPos;
+        const measuredMeters = Math.hypot(
+          calibrationState.p2.x - calibrationState.p1.x,
+          calibrationState.p2.y - calibrationState.p1.y
+        );
+        if (measuredMeters > 0.2) {
+          const targetMeters = 30.0; // Google Maps scale bar standard 30m
+          const scaleFactor = targetMeters / measuredMeters;
+          state.satellite.w = Math.round(state.satellite.w * scaleFactor * 10) / 10;
+          state.satellite.h = Math.round(state.satellite.h * scaleFactor * 10) / 10;
+          showToast(`ปรับสเกลภาพดาวเทียมตรง 30 เมตรจริงเรียบร้อย (ขยาย ${scaleFactor.toFixed(2)}x)`);
+        }
+        cancelCalibration();
+        if (state.currentCategory === 'satellite') renderLeftSidebar();
+        syncAll();
+      }
+    }
+
+    // =========================================================================
+    // 5. PRECISION SNAP-TO-GRID & SMART EDGE ALIGNMENT ENGINE
+    // =========================================================================
+    const canvas = document.getElementById('cadCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let dragState = {
+      mode: 'none', // 'none' | 'pan' | 'move' | 'resize' | 'rotate'
+      handle: null,
+      startScreen: { x: 0, y: 0 },
+      startWorld: { x: 0, y: 0 },
+      initialItem: null,
+      initialPan: { x: 0, y: 0 },
+      hasChanged: false
+    };
+
+    function setSnapStep(step) {
+      state.snapStep = step;
+      showToast(step > 0 ? `ตั้งค่าดูดลงบล็อกทุก ${step} เมตร` : 'ปิดโหมด Snap (เคลื่อนย้ายอิสระ)');
+    }
+
+    function snapValue(v) {
+      if (!state.snapStep || state.snapStep <= 0) return Math.round(v * 100) / 100;
+      return Math.round(v / state.snapStep) * state.snapStep;
+    }
+
+    // Smart Edge/Corner Snapping against other items & perimeter
+    function applySmartSnap(movingItem, rawX, rawY) {
+      let x = snapValue(rawX);
+      let y = snapValue(rawY);
+      const guides = [];
+      const thresh = 0.45; // meters
+
+      const candidatesX = [];
+      const candidatesY = [];
+
+      if (state.perimeter.enabled) {
+        const p = state.perimeter;
+        candidatesX.push(p.x, p.x + p.w);
+        candidatesY.push(p.y, p.y + p.h);
+      }
+
+      state.items.forEach(other => {
+        if (other.id === movingItem.id) return;
+        candidatesX.push(other.x, other.x + other.w);
+        candidatesY.push(other.y, other.y + other.h);
+      });
+
+      // Snap Left or Right edge
+      for (const cx of candidatesX) {
+        if (Math.abs(x - cx) < thresh) {
+          x = cx;
+          guides.push({ axis: 'x', val: cx });
+          break;
+        }
+        if (Math.abs((x + movingItem.w) - cx) < thresh) {
+          x = cx - movingItem.w;
+          guides.push({ axis: 'x', val: cx });
+          break;
+        }
+      }
+
+      // Snap Top or Bottom edge
+      for (const cy of candidatesY) {
+        if (Math.abs(y - cy) < thresh) {
+          y = cy;
+          guides.push({ axis: 'y', val: cy });
+          break;
+        }
+        if (Math.abs((y + movingItem.h) - cy) < thresh) {
+          y = cy - movingItem.h;
+          guides.push({ axis: 'y', val: cy });
+          break;
+        }
+      }
+
+      state.alignGuides = guides;
+      return { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
     }
 
     function addItemFromCatalog(cat, idx) {
       const tpl = OBJECT_CATALOG[cat][idx];
       if (!tpl) return;
-      const canvas = document.getElementById('cadCanvas');
       const center = screenToWorld(canvas.width / 2, canvas.height / 2);
       const offset = (state.items.length % 4) * 1.0;
 
@@ -660,12 +1096,12 @@
         zHeight: tpl.zHeight,
         rotation: 0,
         color: tpl.color,
-        roofColor: tpl.roofColor || '#78716c',
+        roofColor: tpl.roofColor || '#8c4a32',
         floors: tpl.floors || 1,
         slots: tpl.slots || (tpl.subType === 'parking' ? Math.max(1, Math.round(tpl.w / 2.5)) : 0)
       };
 
-      if (['turf', 'road', 'walkway', 'parking'].includes(newItem.subType)) {
+      if (['turf', 'basketball', 'parking', 'red_sidewalk'].includes(newItem.subType)) {
         state.items.unshift(newItem);
       } else {
         state.items.push(newItem);
@@ -674,24 +1110,12 @@
       state.selectedId = newItem.id;
       pushHistory();
       syncAll();
-      showToast(`เพิ่ม "${newItem.label}" ลงบนผังแล้ว`);
+      showToast(`วาง "${newItem.label}" ลงตรงบล็อกแล้ว`);
     }
 
     // =========================================================================
-    // 4. 2D CAD ENGINE (DRAG, RESIZE 8-HANDLES, ROTATE, SNAP, DIMENSIONS)
+    // 6. 2D CAD INTERACTION & POINTER EVENTS
     // =========================================================================
-    const canvas = document.getElementById('cadCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let dragState = {
-      mode: 'none', // 'none', 'pan', 'move', 'resize', 'rotate'
-      handle: null, // 'nw','n','ne','e','se','s','sw','w'
-      startScreen: { x: 0, y: 0 },
-      startWorld: { x: 0, y: 0 },
-      initialItem: null,
-      initialPan: { x: 0, y: 0 }
-    };
-
     function resizeCanvas2D() {
       const wrap = document.getElementById('view2DContainer');
       if (!wrap) return;
@@ -706,30 +1130,19 @@
     }
 
     function resetCamera2D() {
-      state.pixelsPerMeter = 20;
-      if (state.items.length > 0) {
-        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        state.items.forEach(it => {
-          minX = Math.min(minX, it.x);
-          minY = Math.min(minY, it.y);
-          maxX = Math.max(maxX, it.x + it.w);
-          maxY = Math.max(maxY, it.y + it.h);
-        });
-        const cx = (minX + maxX) / 2;
-        const cy = (minY + maxY) / 2;
-        state.panX = canvas.width / 2 - cx * state.pixelsPerMeter;
-        state.panY = canvas.height / 2 - cy * state.pixelsPerMeter;
-      } else {
-        state.panX = canvas.width / 2 - 18 * state.pixelsPerMeter;
-        state.panY = canvas.height / 2 - 14 * state.pixelsPerMeter;
-      }
+      const p = state.perimeter;
+      const cx = p.x + p.w / 2;
+      const cy = p.y + p.h / 2;
+      state.pixelsPerMeter = Math.max(6, Math.min(18, Math.floor(Math.min(canvas.width / (p.w + 26), canvas.height / (p.h + 26)))));
+      state.panX = canvas.width / 2 - cx * state.pixelsPerMeter;
+      state.panY = canvas.height / 2 - cy * state.pixelsPerMeter;
       updateZoomText();
       draw2D();
     }
 
     function zoomCanvas(factor, px = canvas.width / 2, py = canvas.height / 2) {
       const before = screenToWorld(px, py);
-      state.pixelsPerMeter = Math.min(90, Math.max(6, state.pixelsPerMeter * factor));
+      state.pixelsPerMeter = Math.min(75, Math.max(4, state.pixelsPerMeter * factor));
       state.panX = px - before.x * state.pixelsPerMeter;
       state.panY = py - before.y * state.pixelsPerMeter;
       updateZoomText();
@@ -737,7 +1150,7 @@
     }
 
     function updateZoomText() {
-      document.getElementById('zoomLevelText').textContent = `${Math.round((state.pixelsPerMeter / 20) * 100)}%`;
+      document.getElementById('zoomLevelText').textContent = `${Math.round((state.pixelsPerMeter / 10) * 100)}%`;
     }
 
     function screenToWorld(sx, sy) {
@@ -752,23 +1165,6 @@
         x: wx * state.pixelsPerMeter + state.panX,
         y: wy * state.pixelsPerMeter + state.panY
       };
-    }
-
-    function snapValue(v) {
-      if (!state.snapToGrid) return Math.round(v * 10) / 10;
-      return Math.round(v * 2) / 2; // 0.5m precision
-    }
-
-    function toggleSnap() {
-      state.snapToGrid = !state.snapToGrid;
-      const btn = document.getElementById('btnSnap');
-      if (state.snapToGrid) {
-        btn.className = 'bg-emerald-600 text-white px-2.5 py-1.5 rounded-xl shadow-sm text-[11px] font-semibold flex items-center gap-1 hover:bg-emerald-700 transition';
-        btn.querySelector('span').textContent = 'Snap กริด: เปิด';
-      } else {
-        btn.className = 'bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl shadow-sm text-[11px] font-semibold flex items-center gap-1 hover:bg-slate-300 transition';
-        btn.querySelector('span').textContent = 'Snap กริด: ปิด';
-      }
     }
 
     function rotatePoint(px, py, cx, cy, deg) {
@@ -834,8 +1230,13 @@
     function onPointerDown(e) {
       const pos = getPointerPos(e);
       const world = screenToWorld(pos.x, pos.y);
-      const isPanButton = e.button === 1 || e.button === 2 || state.spacePressed;
 
+      if (calibrationState.active) {
+        handleCalibrationClick(world);
+        return;
+      }
+
+      const isPanButton = e.button === 1 || e.button === 2 || state.spacePressed;
       if (isPanButton) {
         dragState.mode = 'pan';
         dragState.startScreen = pos;
@@ -852,6 +1253,7 @@
           dragState.startScreen = pos;
           dragState.startWorld = world;
           dragState.initialItem = { ...sel };
+          dragState.hasChanged = false;
           return;
         }
       }
@@ -870,6 +1272,7 @@
         dragState.startScreen = pos;
         dragState.startWorld = world;
         dragState.initialItem = { ...hit };
+        dragState.hasChanged = false;
         syncInspector();
         draw2D();
       } else {
@@ -921,8 +1324,10 @@
       if (dragState.mode === 'move') {
         const dx = world.x - dragState.startWorld.x;
         const dy = world.y - dragState.startWorld.y;
-        item.x = snapValue(dragState.initialItem.x + dx);
-        item.y = snapValue(dragState.initialItem.y + dy);
+        const snapped = applySmartSnap(item, dragState.initialItem.x + dx, dragState.initialItem.y + dy);
+        if (item.x !== snapped.x || item.y !== snapped.y) dragState.hasChanged = true;
+        item.x = snapped.x;
+        item.y = snapped.y;
         syncInspector();
         draw2D();
       } else if (dragState.mode === 'rotate') {
@@ -930,8 +1335,10 @@
         const cy = item.y + item.h / 2;
         const rad = Math.atan2(world.y - cy, world.x - cx);
         let deg = Math.round((rad * 180) / Math.PI + 90);
-        if (state.snapToGrid) deg = Math.round(deg / 15) * 15;
-        item.rotation = ((deg % 360) + 360) % 360;
+        if (state.snapStep > 0) deg = Math.round(deg / 15) * 15;
+        const newRot = ((deg % 360) + 360) % 360;
+        if (item.rotation !== newRot) dragState.hasChanged = true;
+        item.rotation = newRot;
         syncInspector();
         draw2D();
       } else if (dragState.mode === 'resize') {
@@ -942,29 +1349,31 @@
 
         let nx = init.x, ny = init.y, nw = init.w, nh = init.h;
         const h = dragState.handle;
+        const minSize = Math.max(0.4, state.snapStep || 0.4);
 
-        if (h.includes('e')) nw = Math.max(0.4, snapValue(local.x - init.x));
-        if (h.includes('s')) nh = Math.max(0.4, snapValue(local.y - init.y));
+        if (h.includes('e')) nw = Math.max(minSize, snapValue(local.x - init.x));
+        if (h.includes('s')) nh = Math.max(minSize, snapValue(local.y - init.y));
         if (h.includes('w')) {
           const right = init.x + init.w;
-          const left = Math.min(right - 0.4, snapValue(local.x));
+          const left = Math.min(right - minSize, snapValue(local.x));
           nx = left;
           nw = right - left;
         }
         if (h.includes('n')) {
           const bottom = init.y + init.h;
-          const top = Math.min(bottom - 0.4, snapValue(local.y));
+          const top = Math.min(bottom - minSize, snapValue(local.y));
           ny = top;
           nh = bottom - top;
         }
 
-        item.x = nx;
-        item.y = ny;
-        item.w = Math.round(nw * 10) / 10;
-        item.h = Math.round(nh * 10) / 10;
+        item.x = Math.round(nx * 100) / 100;
+        item.y = Math.round(ny * 100) / 100;
+        item.w = Math.round(nw * 100) / 100;
+        item.h = Math.round(nh * 100) / 100;
         if (item.subType === 'parking') {
           item.slots = Math.max(1, Math.round(item.w / 2.5));
         }
+        dragState.hasChanged = true;
         syncInspector();
         updateBOQTable();
         draw2D();
@@ -972,12 +1381,15 @@
     }
 
     function onPointerUp() {
-      if (['move', 'resize', 'rotate'].includes(dragState.mode)) {
+      state.alignGuides = [];
+      if (['move', 'resize', 'rotate'].includes(dragState.mode) && dragState.hasChanged) {
         pushHistory();
         updateBOQTable();
       }
       dragState.mode = 'none';
       dragState.initialItem = null;
+      dragState.hasChanged = false;
+      draw2D();
     }
 
     canvas.addEventListener('mousedown', onPointerDown);
@@ -988,14 +1400,32 @@
     window.addEventListener('touchend', onPointerUp);
 
     // =========================================================================
-    // 5. 2D ARCHITECTURAL CAD RENDERER
+    // 7. 2D SATELLITE & CAD RENDERER (CONTEXT + PERIMETER + ITEMS)
     // =========================================================================
     function draw2D(targetCtx = ctx, width = canvas.width, height = canvas.height, isExport = false) {
       const ppm = state.pixelsPerMeter;
-      targetCtx.fillStyle = '#f8fafc';
+
+      // Base satellite earth tone or light slate
+      targetCtx.fillStyle = state.satellite.showContext ? '#273a2d' : '#f8fafc';
       targetCtx.fillRect(0, 0, width, height);
 
-      // Ruler & Metric Grid (1m minor, 5m major)
+      // Contextual Surroundings (Soi Ek Udon, Canal, Lake, Golf Course)
+      if (state.satellite.showContext) {
+        drawSatelliteContext2D(targetCtx, ppm);
+      }
+
+      // Uploaded Google Maps Satellite Image Overlay
+      if (state.satellite.imgObj) {
+        const s = state.satellite;
+        const sx = s.x * ppm + state.panX;
+        const sy = s.y * ppm + state.panY;
+        targetCtx.save();
+        targetCtx.globalAlpha = s.opacity;
+        targetCtx.drawImage(s.imgObj, sx, sy, s.w * ppm, s.h * ppm);
+        targetCtx.restore();
+      }
+
+      // Metric CAD Grid (1m minor, 5m major)
       const startX = Math.floor(-state.panX / ppm);
       const endX = Math.ceil((width - state.panX) / ppm);
       const startY = Math.floor(-state.panY / ppm);
@@ -1004,16 +1434,18 @@
       for (let gx = startX; gx <= endX; gx++) {
         const sx = gx * ppm + state.panX;
         const isMajor = gx % 5 === 0;
-        if (!isMajor && ppm < 11) continue;
+        if (!isMajor && ppm < 10) continue;
         targetCtx.beginPath();
         targetCtx.moveTo(sx, 0);
         targetCtx.lineTo(sx, height);
-        targetCtx.strokeStyle = isMajor ? '#cbd5e1' : '#e2e8f0';
+        targetCtx.strokeStyle = state.satellite.showContext
+          ? (isMajor ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.08)')
+          : (isMajor ? '#cbd5e1' : '#e2e8f0');
         targetCtx.lineWidth = isMajor ? 1.1 : 0.6;
         targetCtx.stroke();
 
-        if (isMajor && gx >= 0 && gx <= 150) {
-          targetCtx.fillStyle = '#64748b';
+        if (isMajor && gx >= 0 && gx <= 160) {
+          targetCtx.fillStyle = state.satellite.showContext ? '#e2e8f0' : '#64748b';
           targetCtx.font = '600 10px Inter, sans-serif';
           targetCtx.fillText(`${gx}m`, sx + 3, 12);
         }
@@ -1022,34 +1454,152 @@
       for (let gy = startY; gy <= endY; gy++) {
         const sy = gy * ppm + state.panY;
         const isMajor = gy % 5 === 0;
-        if (!isMajor && ppm < 11) continue;
+        if (!isMajor && ppm < 10) continue;
         targetCtx.beginPath();
         targetCtx.moveTo(0, sy);
         targetCtx.lineTo(width, sy);
-        targetCtx.strokeStyle = isMajor ? '#cbd5e1' : '#e2e8f0';
+        targetCtx.strokeStyle = state.satellite.showContext
+          ? (isMajor ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.08)')
+          : (isMajor ? '#cbd5e1' : '#e2e8f0');
         targetCtx.lineWidth = isMajor ? 1.1 : 0.6;
         targetCtx.stroke();
 
-        if (isMajor && gy > 0 && gy <= 150) {
-          targetCtx.fillStyle = '#64748b';
+        if (isMajor && gy > 0 && gy <= 160) {
+          targetCtx.fillStyle = state.satellite.showContext ? '#e2e8f0' : '#64748b';
           targetCtx.font = '600 10px Inter, sans-serif';
           targetCtx.fillText(`${gy}m`, 4, sy - 3);
         }
       }
 
-      // Origin Crosshair
-      const orig = worldToScreen(0, 0);
-      targetCtx.strokeStyle = '#10b981';
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.moveTo(orig.x - 10, orig.y); targetCtx.lineTo(orig.x + 10, orig.y);
-      targetCtx.moveTo(orig.x, orig.y - 10); targetCtx.lineTo(orig.x, orig.y + 10);
-      targetCtx.stroke();
+      // Draw 4-Sided Closed Perimeter Ground & Walls
+      if (state.perimeter.enabled) {
+        drawPerimeter2D(targetCtx, ppm);
+      }
 
+      // Draw Placed Items
       state.items.forEach(item => {
         const isSel = !isExport && item.id === state.selectedId;
         const isHov = !isExport && item.id === state.hoveredId && !isSel;
         drawItem2D(targetCtx, item, ppm, isSel, isHov);
+      });
+
+      // Draw Smart Alignment Guides (Magenta dashed lines)
+      if (!isExport && state.alignGuides.length > 0) {
+        targetCtx.save();
+        targetCtx.strokeStyle = '#f43f5e';
+        targetCtx.lineWidth = 1.5;
+        targetCtx.setLineDash([5, 4]);
+        state.alignGuides.forEach(g => {
+          targetCtx.beginPath();
+          if (g.axis === 'x') {
+            const sx = g.val * ppm + state.panX;
+            targetCtx.moveTo(sx, 0); targetCtx.lineTo(sx, height);
+          } else {
+            const sy = g.val * ppm + state.panY;
+            targetCtx.moveTo(0, sy); targetCtx.lineTo(width, sy);
+          }
+          targetCtx.stroke();
+        });
+        targetCtx.restore();
+      }
+
+      // Calibration Point Marker
+      if (calibrationState.active && calibrationState.p1) {
+        const p1s = worldToScreen(calibrationState.p1.x, calibrationState.p1.y);
+        targetCtx.fillStyle = '#f59e0b';
+        targetCtx.beginPath();
+        targetCtx.arc(p1s.x, p1s.y, 6, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+    }
+
+    function drawSatelliteContext2D(c, ppm) {
+      const p = state.perimeter;
+      // 1. Eastern Canal (คลองระบายน้ำด้านตะวันออก)
+      const canalX = (p.x + p.w + 1.5) * ppm + state.panX;
+      const canalW = 14 * ppm;
+      c.fillStyle = '#164e63';
+      c.fillRect(canalX, -500, canalW, 2500);
+
+      // 2. Southwestern Lake (บึงน้ำด้านตะวันตกเฉียงใต้)
+      const lakeX = (p.x - 55) * ppm + state.panX;
+      const lakeY = (p.y + 38) * ppm + state.panY;
+      c.fillStyle = '#155e75';
+      c.fillRect(lakeX, lakeY, 44 * ppm, 65 * ppm);
+
+      // 3. Golf Course Fairway East of Canal
+      const golfX = canalX + canalW;
+      c.fillStyle = '#365314';
+      c.fillRect(golfX, (p.y + 20) * ppm + state.panY, 70 * ppm, 85 * ppm);
+
+      // 4. Main Road North: Soi Ek Udon (ซอยเอกอุดรด้านหน้าโรงเรียน)
+      const roadN_Y = (p.y - 12) * ppm + state.panY;
+      const roadN_H = 10 * ppm;
+      c.fillStyle = '#52525b';
+      c.fillRect(-500, roadN_Y, 2600, roadN_H);
+
+      // Center dashed road line
+      c.strokeStyle = '#facc15';
+      c.lineWidth = 2;
+      c.setLineDash([12, 10]);
+      c.beginPath();
+      c.moveTo(-500, roadN_Y + roadN_H / 2);
+      c.lineTo(2000, roadN_Y + roadN_H / 2);
+      c.stroke();
+      c.setLineDash([]);
+
+      // Road Label "ซอย เอกอุดร"
+      c.fillStyle = '#ffffff';
+      c.font = `bold ${Math.max(11, ppm * 1.1)}px Prompt, sans-serif`;
+      c.fillText('ซอย เอกอุดร (หน้าโรงเรียนเซนต์โยเซฟเมืองเอก)', (p.x + 6) * ppm + state.panX, roadN_Y + roadN_H * 0.65);
+
+      // 5. Side Road West: Soi Ek Udon 1
+      const roadW_X = (p.x - 9) * ppm + state.panX;
+      const roadW_W = 8 * ppm;
+      c.fillStyle = '#52525b';
+      c.fillRect(roadW_X, roadN_Y + roadN_H, roadW_W, 110 * ppm);
+    }
+
+    function drawPerimeter2D(c, ppm) {
+      const p = state.perimeter;
+      const px = p.x * ppm + state.panX;
+      const py = p.y * ppm + state.panY;
+      const pw = p.w * ppm;
+      const ph = p.h * ppm;
+
+      // Ground Slab Fill
+      c.fillStyle = p.groundMaterial === 'turf' ? '#4ade80' : (p.groundMaterial === 'concrete' ? '#cbd5e1' : '#475569');
+      c.fillRect(px, py, pw, ph);
+
+      // Red Tile Sidewalk along North Side if front gate is active
+      if (p.sides.north === 'gate_front') {
+        c.fillStyle = '#c2594b';
+        c.fillRect(px, py - 2.2 * ppm, pw, 2.2 * ppm);
+      }
+
+      // Draw all 4 closed perimeter walls
+      const drawWallEdge = (x1, y1, x2, y2, type) => {
+        c.beginPath();
+        c.moveTo(x1, y1);
+        c.lineTo(x2, y2);
+        c.lineWidth = Math.max(3, 0.5 * ppm);
+        if (type === 'gate_front') c.strokeStyle = '#f59e0b';
+        else if (type === 'canal_wall') c.strokeStyle = '#38bdf8';
+        else if (type === 'iron_fence') c.strokeStyle = '#0f172a';
+        else c.strokeStyle = '#f3e5d0';
+        c.stroke();
+      };
+
+      drawWallEdge(px, py, px + pw, py, p.sides.north);
+      drawWallEdge(px + pw, py, px + pw, py + ph, p.sides.east);
+      drawWallEdge(px + pw, py + ph, px, py + ph, p.sides.south);
+      drawWallEdge(px, py + ph, px, py, p.sides.west);
+
+      // 4 Corner Pillars
+      const r = Math.max(4, 0.45 * ppm);
+      c.fillStyle = '#e7d5bc';
+      [[px, py], [px + pw, py], [px + pw, py + ph], [px, py + ph]].forEach(([cx, cy]) => {
+        c.fillRect(cx - r, cy - r, r * 2, r * 2);
       });
     }
 
@@ -1068,104 +1618,43 @@
       const hw = pw / 2;
       const hh = ph / 2;
 
-      if (item.subType === 'turf') {
-        c.fillStyle = '#86efac';
-        c.fillRect(-hw, -hh, pw, ph);
-        c.strokeStyle = '#16a34a';
-        c.lineWidth = 1.2;
-        c.strokeRect(-hw, -hh, pw, ph);
-      } else if (item.subType === 'veg_bed') {
-        // Wooden frame + soil + green vegetable dots
-        c.fillStyle = '#451a03';
-        c.fillRect(-hw, -hh, pw, ph);
-        c.strokeStyle = '#d97706';
-        c.lineWidth = 2.5;
-        c.strokeRect(-hw, -hh, pw, ph);
-        // Vegetable foliage clusters
-        const count = Math.max(2, Math.floor(item.w / 0.8));
-        for (let i = 0; i < count; i++) {
-          const vx = -hw + ((i + 0.5) * pw) / count;
-          c.fillStyle = i % 2 === 0 ? '#22c55e' : '#15803d';
-          c.beginPath();
-          c.arc(vx, 0, Math.min(hh * 0.65, 6), 0, Math.PI * 2);
-          c.fill();
-        }
-      } else if (item.subType === 'pot_rack') {
-        // 3-tier wooden rack with terracotta pot circles
-        c.fillStyle = '#b45309';
-        c.fillRect(-hw, -hh, pw, ph);
-        const pots = Math.max(3, Math.floor(item.w / 0.5));
-        for (let p = 0; p < pots; p++) {
-          const tx = -hw + ((p + 0.5) * pw) / pots;
-          c.fillStyle = '#ea580c';
-          c.beginPath();
-          c.arc(tx, -hh * 0.25, Math.min(hh * 0.32, 4), 0, Math.PI * 2);
-          c.arc(tx, hh * 0.25, Math.min(hh * 0.32, 4), 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = '#22c55e';
-          c.beginPath();
-          c.arc(tx, 0, Math.min(hh * 0.28, 3.5), 0, Math.PI * 2);
-          c.fill();
-        }
-      } else if (item.subType === 'nursery') {
-        c.fillStyle = 'rgba(21, 128, 61, 0.75)';
-        c.fillRect(-hw, -hh, pw, ph);
-        c.strokeStyle = '#14532d';
-        c.lineWidth = 2;
-        c.strokeRect(-hw, -hh, pw, ph);
-        // Cross roof lines
-        c.beginPath();
-        c.moveTo(-hw, -hh); c.lineTo(hw, hh);
-        c.moveTo(hw, -hh); c.lineTo(-hw, hh);
-        c.stroke();
-      } else if (item.subType === 'tree') {
-        c.fillStyle = 'rgba(15,23,42,0.12)';
-        c.beginPath(); c.arc(3, 4, Math.min(hw, hh), 0, Math.PI * 2); c.fill();
-        c.fillStyle = item.color;
-        c.beginPath(); c.arc(0, 0, Math.min(hw, hh), 0, Math.PI * 2); c.fill();
-        c.strokeStyle = '#14532d'; c.lineWidth = 1.5; c.stroke();
-      } else if (item.subType === 'parking') {
-        c.fillStyle = item.color;
+      if (item.subType === 'basketball') {
+        c.fillStyle = '#2e6f40';
         c.fillRect(-hw, -hh, pw, ph);
         c.strokeStyle = '#ffffff';
-        c.lineWidth = 2;
-        c.strokeRect(-hw, -hh, pw, ph);
-        const slots = item.slots || Math.max(1, Math.round(item.w / 2.5));
-        const sw = pw / slots;
-        for (let s = 1; s < slots; s++) {
-          const sx = -hw + s * sw;
-          c.beginPath(); c.moveTo(sx, -hh); c.lineTo(sx, hh); c.stroke();
-        }
-        c.fillStyle = '#ffffff';
-        c.font = `bold ${Math.max(10, Math.min(15, ppm * 0.7))}px Prompt, sans-serif`;
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.fillText(`P (${slots} คัน)`, 0, 0);
-      } else if (item.subType === 'road') {
-        c.fillStyle = item.color;
+        c.lineWidth = 1.8;
+        c.strokeRect(-hw + 2, -hh + 2, pw - 4, ph - 4);
+        c.beginPath(); c.moveTo(-hw + 2, 0); c.lineTo(hw - 2, 0); c.stroke();
+        c.beginPath(); c.arc(0, 0, Math.min(hw, hh) * 0.25, 0, Math.PI * 2); c.stroke();
+      } else if (item.subType === 'st_joseph_gate') {
+        c.fillStyle = '#f3e5d0';
         c.fillRect(-hw, -hh, pw, ph);
+        // Sign wall block
+        c.fillStyle = '#7c2d12';
+        c.fillRect(0, -hh, hw * 0.95, ph);
+        // Gate opening
+        c.fillStyle = '#1e293b';
+        c.fillRect(-hw * 0.9, -hh * 0.5, hw * 0.85, ph * 0.5);
         c.strokeStyle = '#facc15';
-        c.lineWidth = 2;
-        c.setLineDash([8, 6]);
-        c.beginPath(); c.moveTo(-hw, 0); c.lineTo(hw, 0); c.stroke();
-        c.setLineDash([]);
-      } else if (item.subType === 'crosswalk') {
-        c.fillStyle = item.color;
+        c.lineWidth = 1.5;
+        c.strokeRect(-hw, -hh, pw, ph);
+      } else if (item.subType === 'gym_dome') {
+        c.fillStyle = '#cbd5e1';
         c.fillRect(-hw, -hh, pw, ph);
-        c.fillStyle = '#ffffff';
-        const stripes = Math.max(3, Math.floor(item.h));
-        const step = ph / stripes;
-        for (let i = 0; i < stripes; i++) {
-          c.fillRect(-hw + 3, -hh + i * step + step * 0.2, pw - 6, step * 0.55);
+        c.strokeStyle = '#64748b';
+        c.lineWidth = 1.4;
+        for (let i = -3; i <= 3; i++) {
+          const rx = (i / 4) * pw;
+          c.beginPath(); c.moveTo(rx, -hh); c.lineTo(rx, hh); c.stroke();
         }
+        c.strokeRect(-hw, -hh, pw, ph);
       } else if (item.category === 'buildings') {
-        c.fillStyle = 'rgba(15,23,42,0.16)';
-        c.fillRect(-hw + 5, -hh + 6, pw, ph);
-        c.fillStyle = item.roofColor || '#78716c';
+        c.fillStyle = 'rgba(0,0,0,0.22)';
+        c.fillRect(-hw + 4, -hh + 5, pw, ph);
+        c.fillStyle = item.roofColor || '#8c4a32';
         c.fillRect(-hw, -hh, pw, ph);
-        // Hip Roof Ridge Lines
         c.strokeStyle = 'rgba(255,255,255,0.45)';
-        c.lineWidth = 1.6;
+        c.lineWidth = 1.5;
         c.beginPath();
         if (pw >= ph) {
           c.moveTo(-hw + ph * 0.35, 0); c.lineTo(hw - ph * 0.35, 0);
@@ -1177,75 +1666,71 @@
           c.moveTo(-hw, hh); c.lineTo(0, hh - pw * 0.35); c.lineTo(hw, hh);
         }
         c.stroke();
-        c.strokeStyle = '#334155';
-        c.lineWidth = 2;
-        c.strokeRect(-hw, -hh, pw, ph);
-      } else {
-        // Walls, Gates, Walkways, Shrubs
+      } else if (item.subType === 'parking') {
         c.fillStyle = item.color;
         c.fillRect(-hw, -hh, pw, ph);
-        c.strokeStyle = item.subType === 'gate_slide' ? '#ef4444' : '#475569';
+        c.strokeStyle = '#ffffff';
         c.lineWidth = 1.6;
+        c.strokeRect(-hw, -hh, pw, ph);
+        const slots = item.slots || Math.max(1, Math.round(item.w / 2.5));
+        const sw = pw / slots;
+        for (let s = 1; s < slots; s++) {
+          const sx = -hw + s * sw;
+          c.beginPath(); c.moveTo(sx, -hh); c.lineTo(sx, hh); c.stroke();
+        }
+      } else if (item.subType === 'tree') {
+        c.fillStyle = item.color;
+        c.beginPath(); c.arc(0, 0, Math.min(hw, hh), 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#052e16'; c.lineWidth = 1.2; c.stroke();
+      } else {
+        c.fillStyle = item.color;
+        c.fillRect(-hw, -hh, pw, ph);
+        c.strokeStyle = '#334155';
+        c.lineWidth = 1.2;
         c.strokeRect(-hw, -hh, pw, ph);
       }
 
-      // Item Name Label
-      if (!['parking', 'tree', 'crosswalk', 'veg_bed', 'pot_rack'].includes(item.subType) && pw > 36 && ph > 18) {
-        c.fillStyle = item.category === 'buildings' || item.subType === 'nursery' ? '#ffffff' : '#0f172a';
-        const fontSize = Math.max(9, Math.min(13, ppm * 0.62));
-        c.font = `600 ${fontSize}px Prompt, sans-serif`;
+      // Label
+      if (item.subType !== 'tree' && pw > 30 && ph > 14) {
+        c.fillStyle = '#ffffff';
+        c.shadowColor = 'rgba(0,0,0,0.75)';
+        c.shadowBlur = 3;
+        c.font = `600 ${Math.max(9, Math.min(12, ppm * 0.75))}px Prompt, sans-serif`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        if (c.fillStyle === '#ffffff') {
-          c.shadowColor = 'rgba(0,0,0,0.6)';
-          c.shadowBlur = 3;
-        }
-        c.fillText(item.label, 0, 0, pw - 8);
+        c.fillText(item.label, 0, 0, pw - 6);
         c.shadowBlur = 0;
       }
 
-      // Real-time Dimension Badge (Selected or Hovered)
+      // Selected / Hovered Outline & Handles
       if (isSelected || isHovered) {
-        c.strokeStyle = isSelected ? '#10b981' : '#3b82f6';
+        c.strokeStyle = isSelected ? '#10b981' : '#38bdf8';
         c.lineWidth = 2;
         c.setLineDash([4, 3]);
         c.strokeRect(-hw - 2, -hh - 2, pw + 4, ph + 4);
         c.setLineDash([]);
 
         const dimText = `${item.w.toFixed(1)}m × ${item.h.toFixed(1)}m`;
-        c.font = 'bold 11px Inter, sans-serif';
-        const tw = c.measureText(dimText).width + 12;
-        c.fillStyle = isSelected ? '#059669' : '#2563eb';
+        c.font = 'bold 10px Inter, sans-serif';
+        const tw = c.measureText(dimText).width + 10;
+        c.fillStyle = isSelected ? '#059669' : '#0284c7';
         c.beginPath();
-        c.roundRect(-tw / 2, hh + 6, tw, 18, 5);
+        c.roundRect(-tw / 2, hh + 5, tw, 16, 4);
         c.fill();
         c.fillStyle = '#ffffff';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText(dimText, 0, hh + 15);
+        c.fillText(dimText, 0, hh + 13);
       }
 
-      // 8 Resize Handles + Rotation Knob for Selected Item
       if (isSelected) {
         c.strokeStyle = '#059669';
         c.lineWidth = 1.5;
-        c.beginPath();
-        c.moveTo(0, -hh - 2);
-        c.lineTo(0, -hh - 24);
-        c.stroke();
-
+        c.beginPath(); c.moveTo(0, -hh - 2); c.lineTo(0, -hh - 22); c.stroke();
         c.fillStyle = '#ffffff';
-        c.beginPath();
-        c.arc(0, -hh - 24, 6, 0, Math.PI * 2);
-        c.fill();
-        c.stroke();
+        c.beginPath(); c.arc(0, -hh - 22, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
 
-        const pts = [
-          [-hw, -hh], [0, -hh], [hw, -hh],
-          [hw, 0], [hw, hh], [0, hh],
-          [-hw, hh], [-hw, 0]
-        ];
-        pts.forEach(([hx, hy]) => {
+        [[-hw, -hh], [0, -hh], [hw, -hh], [hw, 0], [hw, hh], [0, hh], [-hw, hh], [-hw, 0]].forEach(([hx, hy]) => {
           c.fillStyle = '#ffffff';
           c.strokeStyle = '#059669';
           c.lineWidth = 2;
@@ -1258,153 +1743,139 @@
     }
 
     // =========================================================================
-    // 6. PROCEDURAL PBR CANVAS TEXTURES FOR PHOTOREALISTIC 3D
+    // 8. PROCEDURAL PBR TEXTURES & CUSTOM SIGNAGE FOR THREE.JS 3D
     // =========================================================================
-    const PBR_TEXTURES = {};
+    const PBR = {};
 
-    function generateProceduralTextures() {
-      // 1. Artificial Turf / Grass Texture + Bump
-      const turfCanvas = document.createElement('canvas');
-      turfCanvas.width = 256; turfCanvas.height = 256;
-      const tCtx = turfCanvas.getContext('2d');
-      tCtx.fillStyle = '#2d6a27';
-      tCtx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 14000; i++) {
-        const x = Math.random() * 256;
-        const y = Math.random() * 256;
-        const g = 95 + Math.floor(Math.random() * 75);
-        tCtx.fillStyle = `rgb(${25 + Math.floor(Math.random()*25)}, ${g}, ${20 + Math.floor(Math.random()*20)})`;
-        tCtx.fillRect(x, y, 2, 3);
-      }
-      const turfTex = new THREE.CanvasTexture(turfCanvas);
-      turfTex.wrapS = turfTex.wrapT = THREE.RepeatWrapping;
-      turfTex.repeat.set(4, 4);
-      PBR_TEXTURES.turf = turfTex;
-
-      // 2. Stucco / Rough Concrete Plaster Texture
-      const stuccoCanvas = document.createElement('canvas');
-      stuccoCanvas.width = 256; stuccoCanvas.height = 256;
-      const sCtx = stuccoCanvas.getContext('2d');
-      sCtx.fillStyle = '#f5f0e6';
-      sCtx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 9000; i++) {
-        const shade = 225 + Math.floor(Math.random() * 28);
-        sCtx.fillStyle = `rgb(${shade}, ${shade - 5}, ${shade - 14})`;
-        sCtx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-      }
-      const stuccoTex = new THREE.CanvasTexture(stuccoCanvas);
-      stuccoTex.wrapS = stuccoTex.wrapT = THREE.RepeatWrapping;
-      stuccoTex.repeat.set(3, 2);
-      PBR_TEXTURES.stucco = stuccoTex;
-
-      // 3. Corrugated Roof Tiles Texture
-      const roofCanvas = document.createElement('canvas');
-      roofCanvas.width = 256; roofCanvas.height = 256;
-      const rCtx = roofCanvas.getContext('2d');
-      rCtx.fillStyle = '#78716c';
-      rCtx.fillRect(0, 0, 256, 256);
-      for (let x = 0; x < 256; x += 16) {
-        rCtx.fillStyle = '#57534e';
-        rCtx.fillRect(x, 0, 5, 256);
-        rCtx.fillStyle = '#a8a29e';
-        rCtx.fillRect(x + 5, 0, 4, 256);
-      }
-      for (let y = 0; y < 256; y += 32) {
-        rCtx.fillStyle = 'rgba(28, 25, 23, 0.45)';
-        rCtx.fillRect(0, y, 256, 3);
-      }
-      const roofTex = new THREE.CanvasTexture(roofCanvas);
-      roofTex.wrapS = roofTex.wrapT = THREE.RepeatWrapping;
-      roofTex.repeat.set(6, 4);
-      PBR_TEXTURES.roof = roofTex;
-
-      // 4. Concrete Parking & Asphalt Texture
-      const concCanvas = document.createElement('canvas');
-      concCanvas.width = 256; concCanvas.height = 256;
-      const cCtx = concCanvas.getContext('2d');
-      cCtx.fillStyle = '#9ca3af';
-      cCtx.fillRect(0, 0, 256, 256);
+    function buildPBRTextures() {
+      // 1. Cream Plaster Stucco
+      const sc = document.createElement('canvas'); sc.width = 256; sc.height = 256;
+      const sctx = sc.getContext('2d');
+      sctx.fillStyle = '#f3e5d0'; sctx.fillRect(0, 0, 256, 256);
       for (let i = 0; i < 8000; i++) {
-        const v = 135 + Math.floor(Math.random() * 35);
-        cCtx.fillStyle = `rgb(${v}, ${v}, ${v + 3})`;
-        cCtx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+        const v = 225 + Math.floor(Math.random() * 25);
+        sctx.fillStyle = `rgb(${v}, ${v - 12}, ${v - 28})`;
+        sctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
       }
-      const concTex = new THREE.CanvasTexture(concCanvas);
-      concTex.wrapS = concTex.wrapT = THREE.RepeatWrapping;
-      concTex.repeat.set(4, 4);
-      PBR_TEXTURES.concrete = concTex;
+      PBR.plaster = new THREE.CanvasTexture(sc);
+      PBR.plaster.wrapS = PBR.plaster.wrapT = THREE.RepeatWrapping;
 
-      // 5. Classroom Window with Colorful Educational Stickers Texture
-      const winCanvas = document.createElement('canvas');
-      winCanvas.width = 256; winCanvas.height = 128;
-      const wCtx = winCanvas.getContext('2d');
-      // Dark aluminum frame
-      wCtx.fillStyle = '#1e293b';
-      wCtx.fillRect(0, 0, 256, 128);
-      // 4 window panes
-      const paneColors = ['#38bdf8', '#0284c7', '#0ea5e9', '#38bdf8'];
-      for (let p = 0; p < 4; p++) {
-        const px = 8 + p * 62;
-        const grad = wCtx.createLinearGradient(px, 8, px + 54, 120);
-        grad.addColorStop(0, '#bae6fd');
-        grad.addColorStop(0.5, paneColors[p]);
-        grad.addColorStop(1, '#0f172a');
-        wCtx.fillStyle = grad;
-        wCtx.fillRect(px, 8, 54, 112);
-
-        // Colorful educational chart / height ruler sticker on classroom glass
-        wCtx.fillStyle = p % 2 === 0 ? '#22c55e' : '#facc15';
-        wCtx.fillRect(px + 10, 22, 34, 86);
-        wCtx.fillStyle = '#ef4444';
-        wCtx.beginPath(); wCtx.arc(px + 27, 45, 9, 0, Math.PI * 2); wCtx.fill();
-        wCtx.fillStyle = '#3b82f6';
-        wCtx.fillRect(px + 15, 62, 24, 36);
+      // 2. Red-Brown Terracotta Roof Tiles
+      const rc = document.createElement('canvas'); rc.width = 256; rc.height = 256;
+      const rctx = rc.getContext('2d');
+      rctx.fillStyle = '#8c4a32'; rctx.fillRect(0, 0, 256, 256);
+      for (let x = 0; x < 256; x += 16) {
+        rctx.fillStyle = '#6b3420'; rctx.fillRect(x, 0, 5, 256);
+        rctx.fillStyle = '#a85d42'; rctx.fillRect(x + 5, 0, 4, 256);
       }
-      const winTex = new THREE.CanvasTexture(winCanvas);
-      winTex.wrapS = THREE.RepeatWrapping;
-      PBR_TEXTURES.window = winTex;
+      for (let y = 0; y < 256; y += 28) {
+        rctx.fillStyle = 'rgba(0,0,0,0.35)'; rctx.fillRect(0, y, 256, 3);
+      }
+      PBR.roof = new THREE.CanvasTexture(rc);
+      PBR.roof.wrapS = PBR.roof.wrapT = THREE.RepeatWrapping;
+      PBR.roof.repeat.set(6, 4);
 
-      // 6. Thai Vegetable Garden Sign Textures ('พริก', 'มะเขือเทศ', 'ถั่วฝักยาว')
-      PBR_TEXTURES.signs = ['พริก', 'มะเขือเทศ', 'ถั่วฝักยาว'].map(text => {
-        const sc = document.createElement('canvas');
-        sc.width = 256; sc.height = 128;
-        const ctxS = sc.getContext('2d');
-        // Yellow signboard with red border
-        ctxS.fillStyle = '#facc15';
-        ctxS.beginPath();
-        ctxS.roundRect(10, 10, 236, 108, 28);
-        ctxS.fill();
-        ctxS.lineWidth = 8;
-        ctxS.strokeStyle = '#dc2626';
-        ctxS.stroke();
-        // Text
-        ctxS.fillStyle = '#7f1d1d';
-        ctxS.font = 'bold 44px Prompt, sans-serif';
-        ctxS.textAlign = 'center';
-        ctxS.textBaseline = 'middle';
-        ctxS.fillText(text, 128, 66);
-        return new THREE.CanvasTexture(sc);
-      });
+      // 3. Red Sidewalk Paver Tiles
+      const tc = document.createElement('canvas'); tc.width = 256; tc.height = 256;
+      const tctx = tc.getContext('2d');
+      tctx.fillStyle = '#c2594b'; tctx.fillRect(0, 0, 256, 256);
+      tctx.strokeStyle = '#993d32'; tctx.lineWidth = 3;
+      for (let x = 0; x <= 256; x += 32) { tctx.beginPath(); tctx.moveTo(x, 0); tctx.lineTo(x, 256); tctx.stroke(); }
+      for (let y = 0; y <= 256; y += 32) { tctx.beginPath(); tctx.moveTo(0, y); tctx.lineTo(256, y); tctx.stroke(); }
+      PBR.redTile = new THREE.CanvasTexture(tc);
+      PBR.redTile.wrapS = PBR.redTile.wrapT = THREE.RepeatWrapping;
+      PBR.redTile.repeat.set(8, 2);
+
+      // 4. Saint Joseph Mueang-Ake School Signboard Texture
+      const signC = document.createElement('canvas'); signC.width = 1024; signC.height = 384;
+      const sg = signC.getContext('2d');
+      sg.fillStyle = '#6b3e26'; sg.fillRect(0, 0, 1024, 384);
+      sg.strokeStyle = '#f3e5d0'; sg.lineWidth = 14; sg.strokeRect(14, 14, 996, 356);
+      // School Crest Circle
+      sg.fillStyle = '#1e3a8a'; sg.beginPath(); sg.arc(140, 192, 74, 0, Math.PI * 2); sg.fill();
+      sg.strokeStyle = '#facc15'; sg.lineWidth = 8; sg.stroke();
+      sg.fillStyle = '#facc15'; sg.font = 'bold 54px Prompt, sans-serif'; sg.textAlign = 'center';
+      sg.fillText('SJ', 140, 210);
+      // Gold Thai & English School Name
+      sg.fillStyle = '#fde047';
+      sg.font = 'bold 64px Prompt, sans-serif';
+      sg.textAlign = 'left';
+      sg.fillText('โรงเรียนเซนต์โยเซฟเมืองเอก', 250, 175);
+      sg.fillStyle = '#fef08a';
+      sg.font = 'bold 42px Inter, sans-serif';
+      sg.fillText('Saint Joseph Mueang Ake School', 255, 250);
+      PBR.schoolSign = new THREE.CanvasTexture(signC);
+
+      // 5. Road Texture with Thai Text "เอกอุดร"
+      const roadC = document.createElement('canvas'); roadC.width = 512; roadC.height = 256;
+      const rdc = roadC.getContext('2d');
+      rdc.fillStyle = '#d6d3d1'; rdc.fillRect(0, 0, 512, 256);
+      rdc.fillStyle = 'rgba(0,0,0,0.06)';
+      for (let i = 0; i < 4000; i++) rdc.fillRect(Math.random() * 512, Math.random() * 256, 2, 2);
+      rdc.strokeStyle = '#ffffff'; rdc.lineWidth = 6;
+      rdc.beginPath(); rdc.moveTo(0, 128); rdc.lineTo(512, 128); rdc.stroke();
+      rdc.fillStyle = 'rgba(255,255,255,0.85)';
+      rdc.font = 'bold 56px Prompt, sans-serif';
+      rdc.textAlign = 'center';
+      rdc.fillText('ซอย เอกอุดร', 256, 85);
+      PBR.roadEkUdon = new THREE.CanvasTexture(roadC);
+      PBR.roadEkUdon.wrapS = PBR.roadEkUdon.wrapT = THREE.RepeatWrapping;
+      PBR.roadEkUdon.repeat.set(8, 1);
+
+      // 6. Basketball Court Texture
+      const bC = document.createElement('canvas'); bC.width = 512; bC.height = 896;
+      const bc = bC.getContext('2d');
+      bc.fillStyle = '#2e6f40'; bc.fillRect(0, 0, 512, 896);
+      bc.strokeStyle = '#ffffff'; bc.lineWidth = 8;
+      bc.strokeRect(24, 24, 464, 848);
+      bc.beginPath(); bc.moveTo(24, 448); bc.lineTo(488, 448); bc.stroke();
+      bc.beginPath(); bc.arc(256, 448, 65, 0, Math.PI * 2); bc.stroke();
+      bc.strokeRect(186, 24, 140, 160);
+      bc.strokeRect(186, 712, 140, 160);
+      PBR.basketball = new THREE.CanvasTexture(bC);
+
+      // 7. Artificial Turf Texture
+      const gC = document.createElement('canvas'); gC.width = 256; gC.height = 256;
+      const gc = gC.getContext('2d');
+      gc.fillStyle = '#2d6a27'; gc.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 12000; i++) {
+        gc.fillStyle = `rgb(30, ${100 + Math.floor(Math.random() * 70)}, 30)`;
+        gc.fillRect(Math.random() * 256, Math.random() * 256, 2, 3);
+      }
+      PBR.turf = new THREE.CanvasTexture(gC);
+      PBR.turf.wrapS = PBR.turf.wrapT = THREE.RepeatWrapping;
+      PBR.turf.repeat.set(4, 4);
+
+      // 8. Classroom Windows
+      const wC = document.createElement('canvas'); wC.width = 256; wC.height = 128;
+      const wc = wC.getContext('2d');
+      wc.fillStyle = '#1e293b'; wc.fillRect(0, 0, 256, 128);
+      for (let i = 0; i < 4; i++) {
+        wc.fillStyle = '#38bdf8';
+        wc.fillRect(10 + i * 62, 10, 52, 108);
+      }
+      PBR.window = new THREE.CanvasTexture(wC);
+      PBR.window.wrapS = THREE.RepeatWrapping;
     }
 
     // =========================================================================
-    // 7. PHOTOREALISTIC 3D SCENE BUILDER (THREE.JS)
+    // 9. THREE.JS 3D SCENE (BIRD'S-EYE SATELLITE & STREET VIEW WALKTHROUGH)
     // =========================================================================
     let scene3D, camera3D, renderer3D, controls3D, worldGroup3D, sunLight3D;
     let is3DReady = false;
 
     function init3D() {
-      generateProceduralTextures();
+      buildPBRTextures();
       const wrap = document.getElementById('threeCanvasWrapper');
       const w = wrap.clientWidth || window.innerWidth;
       const h = wrap.clientHeight || window.innerHeight;
 
       scene3D = new THREE.Scene();
-      scene3D.background = new THREE.Color(0xbae6fd);
-      scene3D.fog = new THREE.FogExp2(0xdbeafe, 0.0028);
+      scene3D.background = new THREE.Color(0x93c5fd);
+      scene3D.fog = new THREE.FogExp2(0xbfdbfe, 0.0022);
 
-      camera3D = new THREE.PerspectiveCamera(46, w / h, 0.3, 600);
-      camera3D.position.set(18, 26, 44);
+      camera3D = new THREE.PerspectiveCamera(48, w / h, 0.25, 800);
+      camera3D.position.set(44, 68, -22);
 
       renderer3D = new THREE.WebGLRenderer({ antialias: true });
       renderer3D.setSize(w, h);
@@ -1420,77 +1891,163 @@
       controls3D = new THREE.OrbitControls(camera3D, renderer3D.domElement);
       controls3D.enableDamping = true;
       controls3D.dampingFactor = 0.06;
-      controls3D.maxPolarAngle = Math.PI / 2 - 0.02;
-      controls3D.target.set(18, 1.5, 16);
+      controls3D.maxPolarAngle = Math.PI / 2 - 0.015;
+      controls3D.target.set(44, 2, 48);
 
-      // Sky & Ground Ambient Light
-      const hemi = new THREE.HemisphereLight(0xf0f9ff, 0x64748b, 0.65);
+      // Ambient & Directional Sun Light
+      const hemi = new THREE.HemisphereLight(0xf0f9ff, 0x475569, 0.72);
       scene3D.add(hemi);
 
-      // Directional Sunlight with High-Res Shadows
       sunLight3D = new THREE.DirectionalLight(0xfffbeb, 1.15);
       sunLight3D.castShadow = true;
       sunLight3D.shadow.mapSize.width = 2048;
       sunLight3D.shadow.mapSize.height = 2048;
       sunLight3D.shadow.bias = -0.0005;
-      const d = 55;
+      const d = 85;
       sunLight3D.shadow.camera.left = -d;
       sunLight3D.shadow.camera.right = d;
       sunLight3D.shadow.camera.top = d;
       sunLight3D.shadow.camera.bottom = -d;
       scene3D.add(sunLight3D);
 
-      // Surrounding Ground Plane
-      const groundMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(320, 320),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.92 })
-      );
-      groundMesh.rotation.x = -Math.PI / 2;
-      groundMesh.position.set(20, -0.02, 16);
-      groundMesh.receiveShadow = true;
-      scene3D.add(groundMesh);
-
       worldGroup3D = new THREE.Group();
       scene3D.add(worldGroup3D);
 
+      setupStreetViewControls(renderer3D.domElement);
       is3DReady = true;
-      updateSunTime(10.5);
+      updateSunTime(11);
       animate3D();
     }
 
-    function updateSunTime(hourFloat) {
-      const hrs = Math.floor(hourFloat);
-      const mins = (hourFloat % 1) === 0.5 ? '30' : '00';
-      document.getElementById('sunTimeLabel').textContent = `${String(hrs).padStart(2, '0')}:${mins} น.`;
-
+    function updateSunTime(hr) {
+      const h = Math.floor(hr);
+      const m = (hr % 1) === 0.5 ? '30' : '00';
+      document.getElementById('sunTimeLabel').textContent = `${String(h).padStart(2, '0')}:${m} น.`;
       if (!sunLight3D) return;
-      // Map 07:00 -> 17:30 to sun arc angle
-      const t = (hourFloat - 6) / 12; // 0 to 1
+      const t = (hr - 6) / 12;
       const angle = t * Math.PI;
-      const radius = 65;
-      sunLight3D.position.set(
-        20 - Math.cos(angle) * radius,
-        Math.max(12, Math.sin(angle) * radius),
-        16 + 22
-      );
-      // Warm tint during early morning / late afternoon
-      const warmth = Math.abs(hourFloat - 12) / 6;
-      sunLight3D.color.setHSL(0.11 - warmth * 0.04, 0.85, 0.92);
+      sunLight3D.position.set(44 - Math.cos(angle) * 90, Math.max(15, Math.sin(angle) * 90), 48 + 30);
     }
 
     function setCameraPreset3D(preset) {
       if (!is3DReady) return;
-      const target = controls3D.target.clone();
-      if (preset === 'drone') {
-        camera3D.position.set(target.x - 14, 24, target.z + 24);
-      } else if (preset === 'eye') {
-        camera3D.position.set(target.x - 9, 1.75, target.z + 11);
-        controls3D.target.set(target.x + 2, 1.6, target.z - 2);
-      } else {
-        camera3D.position.set(18, 26, 44);
-        controls3D.target.set(18, 1.5, 16);
+      const p = state.perimeter;
+      const cx = p.x + p.w / 2;
+      const cz = p.y + p.h / 2;
+      if (preset === 'satellite') {
+        camera3D.fov = 45;
+        camera3D.updateProjectionMatrix();
+        camera3D.position.set(cx, 95, cz - 14);
+        controls3D.target.set(cx, 0, cz);
+      } else if (preset === 'drone') {
+        camera3D.fov = 48;
+        camera3D.updateProjectionMatrix();
+        camera3D.position.set(cx - 28, 38, p.y - 26);
+        controls3D.target.set(cx, 4, cz * 0.75);
       }
       controls3D.update();
+    }
+
+    // Street View Drag-to-Look & WASD Walking
+    let svDrag = { active: false, lastX: 0, lastY: 0 };
+    function setupStreetViewControls(dom) {
+      dom.addEventListener('mousedown', e => {
+        if (state.viewMode !== 'STREET') return;
+        svDrag.active = true;
+        svDrag.lastX = e.clientX;
+        svDrag.lastY = e.clientY;
+      });
+      window.addEventListener('mousemove', e => {
+        if (!svDrag.active || state.viewMode !== 'STREET') return;
+        const dx = e.clientX - svDrag.lastX;
+        const dy = e.clientY - svDrag.lastY;
+        svDrag.lastX = e.clientX;
+        svDrag.lastY = e.clientY;
+        streetCam.yaw -= dx * 0.004;
+        streetCam.pitch = Math.max(-0.6, Math.min(0.7, streetCam.pitch - dy * 0.003));
+      });
+      window.addEventListener('mouseup', () => { svDrag.active = false; });
+    }
+
+    function updateStreetViewMovement() {
+      if (state.viewMode !== 'STREET') return;
+      const speed = 0.25;
+      const forwardX = -Math.sin(streetCam.yaw);
+      const forwardZ = -Math.cos(streetCam.yaw);
+      const rightX = Math.cos(streetCam.yaw);
+      const rightZ = -Math.sin(streetCam.yaw);
+
+      if (keysPressed['KeyW'] || keysPressed['ArrowUp']) {
+        streetCam.x += forwardX * speed;
+        streetCam.z += forwardZ * speed;
+      }
+      if (keysPressed['KeyS'] || keysPressed['ArrowDown']) {
+        streetCam.x -= forwardX * speed;
+        streetCam.z -= forwardZ * speed;
+      }
+      if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) {
+        streetCam.x -= rightX * speed;
+        streetCam.z -= rightZ * speed;
+      }
+      if (keysPressed['KeyD'] || keysPressed['ArrowRight']) {
+        streetCam.x += rightX * speed;
+        streetCam.z += rightZ * speed;
+      }
+
+      camera3D.position.set(streetCam.x, streetCam.y, streetCam.z);
+      const lookX = streetCam.x + forwardX * 10;
+      const lookY = streetCam.y + Math.sin(streetCam.pitch) * 10;
+      const lookZ = streetCam.z + forwardZ * 10;
+      camera3D.lookAt(lookX, lookY, lookZ);
+      drawStreetMinimap();
+    }
+
+    function drawStreetMinimap() {
+      const mc = document.getElementById('streetMinimapCanvas');
+      if (!mc) return;
+      const mctx = mc.getContext('2d');
+      const p = state.perimeter;
+      mctx.fillStyle = '#e2e8f0';
+      mctx.fillRect(0, 0, mc.width, mc.height);
+
+      const scale = 1.6;
+      const ox = mc.width / 2 - (p.x + p.w / 2) * scale;
+      const oy = mc.height / 2 - (p.y + p.h / 2) * scale + 10;
+
+      // Road North
+      mctx.fillStyle = '#94a3b8';
+      mctx.fillRect(0, oy + (p.y - 10) * scale, mc.width, 9 * scale);
+
+      // Canal East
+      mctx.fillStyle = '#0284c7';
+      mctx.fillRect(ox + (p.x + p.w + 1) * scale, 0, 10 * scale, mc.height);
+
+      // School Lot
+      mctx.fillStyle = '#fef3c7';
+      mctx.strokeStyle = '#d97706';
+      mctx.lineWidth = 1.5;
+      mctx.fillRect(ox + p.x * scale, oy + p.y * scale, p.w * scale, p.h * scale);
+      mctx.strokeRect(ox + p.x * scale, oy + p.y * scale, p.w * scale, p.h * scale);
+
+      // Camera Cone & Pegman Marker
+      const cx = ox + streetCam.x * scale;
+      const cz = oy + streetCam.z * scale;
+      const dirAngle = -streetCam.yaw - Math.PI / 2;
+
+      mctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+      mctx.beginPath();
+      mctx.moveTo(cx, cz);
+      mctx.arc(cx, cz, 22, dirAngle - 0.5, dirAngle + 0.5);
+      mctx.closePath();
+      mctx.fill();
+
+      mctx.fillStyle = '#ea580c';
+      mctx.beginPath();
+      mctx.arc(cx, cz, 4.5, 0, Math.PI * 2);
+      mctx.fill();
+      mctx.strokeStyle = '#ffffff';
+      mctx.lineWidth = 1.5;
+      mctx.stroke();
     }
 
     function rebuild3DScene() {
@@ -1499,402 +2056,360 @@
         worldGroup3D.remove(worldGroup3D.children[0]);
       }
 
-      let sumX = 0, sumZ = 0;
+      const p = state.perimeter;
 
-      state.items.forEach(item => {
-        const cx = item.x + item.w / 2;
-        const cz = item.y + item.h / 2;
-        sumX += cx;
-        sumZ += cz;
+      // 1. Surrounding Satellite Context (Roads, Canal, Lake, Golf Course)
+      if (state.satellite.showContext) {
+        // Base surrounding green earth
+        const earth = new THREE.Mesh(
+          new THREE.PlaneGeometry(420, 420),
+          new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.92 })
+        );
+        earth.rotation.x = -Math.PI / 2;
+        earth.position.set(p.x + p.w / 2, -0.05, p.y + p.h / 2);
+        earth.receiveShadow = true;
+        worldGroup3D.add(earth);
 
-        const group = new THREE.Group();
-        group.position.set(cx, 0, cz);
-        group.rotation.y = -(item.rotation * Math.PI) / 180;
+        // Soi Ek Udon North Road
+        const roadN = new THREE.Mesh(
+          new THREE.BoxGeometry(240, 0.06, 10),
+          new THREE.MeshStandardMaterial({ map: PBR.roadEkUdon, roughness: 0.85 })
+        );
+        roadN.position.set(p.x + p.w / 2, 0.01, p.y - 7);
+        roadN.receiveShadow = true;
+        worldGroup3D.add(roadN);
 
-        if (item.subType === 'turf') {
-          // Detailed Artificial Turf Carpet
-          const tex = PBR_TEXTURES.turf.clone();
-          tex.needsUpdate = true;
-          tex.repeat.set(Math.max(1, item.w / 3), Math.max(1, item.h / 3));
-          const mat = new THREE.MeshStandardMaterial({
-            map: tex,
-            roughness: 0.88,
-            metalness: 0.02
-          });
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(item.w, 0.04, item.h), mat);
-          mesh.position.y = 0.02;
-          mesh.receiveShadow = true;
-          group.add(mesh);
+        // Eastern Canal Water
+        const canal = new THREE.Mesh(
+          new THREE.BoxGeometry(15, 0.2, 240),
+          new THREE.MeshStandardMaterial({ color: 0x0e7490, roughness: 0.2, metalness: 0.4 })
+        );
+        canal.position.set(p.x + p.w + 8.5, -0.08, p.y + p.h / 2);
+        worldGroup3D.add(canal);
 
-        } else if (item.subType === 'veg_bed') {
-          // Wooden Raised Vegetable Bed + Soil + Bamboo Trellises + Thai Signs
-          const bedH = item.zHeight || 0.45;
-          const woodMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.75 });
-          const soilMat = new THREE.MeshStandardMaterial({ color: 0x291d12, roughness: 0.95 });
+        // Southwestern Lake Water
+        const lake = new THREE.Mesh(
+          new THREE.BoxGeometry(60, 0.2, 85),
+          new THREE.MeshStandardMaterial({ color: 0x0e7490, roughness: 0.2, metalness: 0.4 })
+        );
+        lake.position.set(p.x - 42, -0.08, p.y + 68);
+        worldGroup3D.add(lake);
+      }
 
-          // Outer wooden box
-          const box = new THREE.Mesh(new THREE.BoxGeometry(item.w, bedH, item.h), woodMat);
-          box.position.y = bedH / 2;
-          box.castShadow = true;
-          box.receiveShadow = true;
-          group.add(box);
+      // 2. Closed 4-Sided Perimeter Ground Slab & Walls
+      if (p.enabled) {
+        const cx = p.x + p.w / 2;
+        const cz = p.y + p.h / 2;
 
-          // Rich dark soil top
-          const soil = new THREE.Mesh(new THREE.BoxGeometry(item.w - 0.14, 0.06, item.h - 0.14), soilMat);
-          soil.position.y = bedH + 0.01;
-          soil.receiveShadow = true;
-          group.add(soil);
+        // Ground Slab inside Perimeter
+        const gMat = p.groundMaterial === 'turf'
+          ? new THREE.MeshStandardMaterial({ map: PBR.turf, roughness: 0.88 })
+          : new THREE.MeshStandardMaterial({ color: p.groundMaterial === 'concrete' ? 0xcbd5e1 : 0x475569, roughness: 0.88 });
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(p.w, 0.08, p.h), gMat);
+        slab.position.set(cx, 0.04, cz);
+        slab.receiveShadow = true;
+        worldGroup3D.add(slab);
 
-          // Vegetable plants + Bamboo sticks + Colorful Thai Signs
-          const plantCount = Math.max(2, Math.floor(item.w / 0.75));
-          const bambooMat = new THREE.MeshStandardMaterial({ color: 0xd6b97b, roughness: 0.7 });
-          const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
-          const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
-
-          for (let p = 0; p < plantCount; p++) {
-            const px = -item.w / 2 + ((p + 0.5) * item.w) / plantCount;
-            // Bushy vegetable foliage
-            const bush = new THREE.Mesh(
-              new THREE.DodecahedronGeometry(0.28 + (p % 3) * 0.06, 1),
-              p % 2 === 0 ? leafMat1 : leafMat2
-            );
-            bush.position.set(px, bedH + 0.25, (p % 2 === 0 ? 0.12 : -0.12));
-            bush.castShadow = true;
-            group.add(bush);
-
-            // Tall bamboo trellis every 2 plants
-            if (p % 2 === 0) {
-              const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 1.35, 6), bambooMat);
-              stick.position.set(px, bedH + 0.65, 0);
-              stick.rotation.z = 0.08;
-              stick.castShadow = true;
-              group.add(stick);
-            }
-
-            // Colorful Thai garden sign ('พริก', 'มะเขือเทศ', 'ถั่วฝักยาว')
-            if (p % 3 === 1) {
-              const signTex = PBR_TEXTURES.signs[(p + Math.floor(item.x)) % PBR_TEXTURES.signs.length];
-              const signBoard = new THREE.Mesh(
-                new THREE.BoxGeometry(0.55, 0.28, 0.03),
-                new THREE.MeshBasicMaterial({ map: signTex })
-              );
-              signBoard.position.set(px, bedH + 0.36, item.h * 0.28);
-              const post = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.4, 0.04), woodMat);
-              post.position.set(px, bedH + 0.18, item.h * 0.28);
-              group.add(signBoard, post);
-            }
-          }
-
-        } else if (item.subType === 'pot_rack') {
-          // 3-Tier Wooden Stand with Rows of Terracotta Pots & Colorful Flowers
-          const rackH = item.zHeight || 1.5;
-          const woodMat = new THREE.MeshStandardMaterial({ color: 0xc2813e, roughness: 0.7 });
-          const potMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.65 });
-          const flowerColors = [0xec4899, 0xa855f7, 0xfacc15, 0xf43f5e, 0xffffff];
-
-          // 3 horizontal shelf planks + vertical legs
-          const tiers = [0.35, 0.85, 1.35];
-          tiers.forEach((ty, tIdx) => {
-            const plank = new THREE.Mesh(new THREE.BoxGeometry(item.w, 0.06, item.h * (1 - tIdx * 0.15)), woodMat);
-            plank.position.set(0, ty, -tIdx * 0.06);
-            plank.castShadow = true;
-            plank.receiveShadow = true;
-            group.add(plank);
-
-            const potCount = Math.max(3, Math.floor(item.w / 0.45));
-            for (let k = 0; k < potCount; k++) {
-              const kx = -item.w / 2 + ((k + 0.5) * item.w) / potCount;
-              // Terracotta pot
-              const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 0.24, 10), potMat);
-              pot.position.set(kx, ty + 0.15, -tIdx * 0.06);
-              pot.castShadow = true;
-              group.add(pot);
-
-              // Plant & Blossom
-              const foliage = new THREE.Mesh(
-                new THREE.SphereGeometry(0.17, 8, 8),
-                new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 })
-              );
-              foliage.position.set(kx, ty + 0.32, -tIdx * 0.06);
-              group.add(foliage);
-
-              const bloom = new THREE.Mesh(
-                new THREE.SphereGeometry(0.08, 6, 6),
-                new THREE.MeshStandardMaterial({ color: flowerColors[(k + tIdx) % flowerColors.length] })
-              );
-              bloom.position.set(kx + 0.04, ty + 0.42, -tIdx * 0.06 + 0.04);
-              group.add(bloom);
-            }
-          });
-
-          // Side support posts
-          const legCount = Math.max(2, Math.floor(item.w / 2) + 1);
-          for (let l = 0; l < legCount; l++) {
-            const lx = -item.w / 2 + (l * item.w) / (legCount - 1 || 1);
-            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, rackH, item.h * 0.9), woodMat);
-            leg.position.set(lx, rackH / 2, 0);
-            leg.castShadow = true;
-            group.add(leg);
-          }
-
-        } else if (item.subType === 'nursery') {
-          // Green Mesh Nursery Enclosure
-          const nh = item.zHeight || 2.2;
-          const meshMat = new THREE.MeshStandardMaterial({
-            color: 0x15803d,
-            transparent: true,
-            opacity: 0.78,
-            roughness: 0.85,
-            side: THREE.DoubleSide
-          });
-          const frameMat = new THREE.MeshStandardMaterial({ color: 0x14532d, metalness: 0.4 });
-          const tent = new THREE.Mesh(new THREE.BoxGeometry(item.w, nh, item.h), meshMat);
-          tent.position.y = nh / 2;
-          tent.castShadow = true;
-          group.add(tent);
-
-          const wire = new THREE.LineSegments(
-            new THREE.EdgesGeometry(new THREE.BoxGeometry(item.w + 0.02, nh + 0.02, item.h + 0.02)),
-            new THREE.LineBasicMaterial({ color: 0x052e16 })
+        // Red Tiled Sidewalk along North Front
+        if (p.sides.north === 'gate_front') {
+          const sw = new THREE.Mesh(
+            new THREE.BoxGeometry(p.w + 2, 0.16, 2.4),
+            new THREE.MeshStandardMaterial({ map: PBR.redTile, roughness: 0.75 })
           );
-          wire.position.y = nh / 2;
-          group.add(wire);
-
-        } else if (item.subType === 'tree') {
-          const trunkH = item.zHeight * 0.42;
-          const trunk = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.2, 0.32, trunkH, 10),
-            new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 })
-          );
-          trunk.position.y = trunkH / 2;
-          trunk.castShadow = true;
-          group.add(trunk);
-
-          const r = Math.min(item.w, item.h) / 2;
-          const crown = new THREE.Mesh(
-            new THREE.DodecahedronGeometry(r, 1),
-            new THREE.MeshStandardMaterial({ color: new THREE.Color(item.color), roughness: 0.8 })
-          );
-          crown.position.y = trunkH + r * 0.68;
-          crown.castShadow = true;
-          crown.receiveShadow = true;
-          group.add(crown);
-
-        } else if (item.category === 'buildings') {
-          // Realistic School Building with Stucco Plaster, Reflective Classroom Windows & Corrugated Hip Roof
-          const totalH = item.zHeight || 8.0;
-          const roofH = Math.min(2.6, totalH * 0.28);
-          const wallH = totalH - roofH;
-
-          const stuccoTex = PBR_TEXTURES.stucco.clone();
-          stuccoTex.needsUpdate = true;
-          stuccoTex.repeat.set(Math.max(2, item.w / 4), Math.max(1, wallH / 3));
-          const wallMat = new THREE.MeshStandardMaterial({
-            map: stuccoTex,
-            color: new THREE.Color(item.color),
-            roughness: 0.85
-          });
-
-          const wallBox = new THREE.Mesh(new THREE.BoxGeometry(item.w, wallH, item.h), wallMat);
-          wallBox.position.y = wallH / 2;
-          wallBox.castShadow = true;
-          wallBox.receiveShadow = true;
-          group.add(wallBox);
-
-          // Windows with Classroom Educational Stickers on Front & Back
-          const floors = item.floors || Math.max(1, Math.round(wallH / 3.5));
-          const winTex = PBR_TEXTURES.window.clone();
-          winTex.needsUpdate = true;
-          winTex.repeat.set(Math.max(2, Math.floor(item.w / 3)), 1);
-          const winMat = new THREE.MeshStandardMaterial({
-            map: winTex,
-            roughness: 0.18,
-            metalness: 0.35
-          });
-
-          for (let f = 0; f < floors; f++) {
-            const fy = (f + 0.55) * (wallH / floors);
-            const winH = (wallH / floors) * 0.48;
-            // Front & Back Window Strips
-            const fbWin = new THREE.Mesh(new THREE.BoxGeometry(item.w - 1.2, winH, item.h + 0.08), winMat);
-            fbWin.position.y = fy;
-            group.add(fbWin);
-
-            // Side Window Strips
-            if (item.h > 4) {
-              const sideWin = new THREE.Mesh(new THREE.BoxGeometry(item.w + 0.08, winH, item.h - 1.5), winMat);
-              sideWin.position.y = fy;
-              group.add(sideWin);
-            }
-          }
-
-          // Overhanging Corrugated Tiled Hip Roof (4-sided pyramid/hip geometry)
-          const roofTex = PBR_TEXTURES.roof.clone();
-          roofTex.needsUpdate = true;
-          roofTex.repeat.set(Math.max(3, item.w / 3), Math.max(3, item.h / 3));
-          const roofMat = new THREE.MeshStandardMaterial({
-            map: roofTex,
-            color: new THREE.Color(item.roofColor || '#78716c'),
-            roughness: 0.65
-          });
-
-          // Eave soffit base
-          const eave = new THREE.Mesh(new THREE.BoxGeometry(item.w + 1.2, 0.25, item.h + 1.2), wallMat);
-          eave.position.y = wallH + 0.1;
-          eave.castShadow = true;
-          group.add(eave);
-
-          // Hip roof pyramid scaled to building W x H
-          const roofCone = new THREE.Mesh(new THREE.ConeGeometry(0.72, roofH, 4), roofMat);
-          roofCone.rotation.y = Math.PI / 4;
-          roofCone.scale.set(item.w + 1.3, 1, item.h + 1.3);
-          roofCone.position.y = wallH + 0.2 + roofH / 2;
-          roofCone.castShadow = true;
-          roofCone.receiveShadow = true;
-          group.add(roofCone);
-
-        } else if (item.subType === 'parking') {
-          // Textured Concrete Parking Pad + Crisp White Lines + Detailed 3D Cars
-          const concTex = PBR_TEXTURES.concrete.clone();
-          concTex.needsUpdate = true;
-          concTex.repeat.set(Math.max(2, item.w / 4), Math.max(2, item.h / 4));
-          const pad = new THREE.Mesh(
-            new THREE.BoxGeometry(item.w, 0.06, item.h),
-            new THREE.MeshStandardMaterial({ map: concTex, roughness: 0.85 })
-          );
-          pad.position.y = 0.03;
-          pad.receiveShadow = true;
-          group.add(pad);
-
-          const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-          const slots = item.slots || Math.max(1, Math.round(item.w / 2.5));
-          const slotW = item.w / slots;
-
-          // Front & Back border lines
-          const backLine = new THREE.Mesh(new THREE.BoxGeometry(item.w, 0.015, 0.12), lineMat);
-          backLine.position.set(0, 0.065, -item.h / 2 + 0.15);
-          group.add(backLine);
-
-          const carColors = [0xf8fafc, 0x64748b, 0x1e293b, 0xdc2626, 0x2563eb];
-          for (let s = 0; s <= slots; s++) {
-            const lx = -item.w / 2 + s * slotW;
-            const divider = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.015, item.h - 0.3), lineMat);
-            divider.position.set(lx, 0.065, 0);
-            group.add(divider);
-
-            // Place realistic 3D cars in select slots
-            if (s < slots && (s % 2 === 0 || slots <= 2)) {
-              const cxCar = lx + slotW / 2;
-              const carGrp = new THREE.Group();
-              carGrp.position.set(cxCar, 0.06, 0.1);
-
-              const bodyMat = new THREE.MeshStandardMaterial({
-                color: carColors[s % carColors.length],
-                roughness: 0.25,
-                metalness: 0.45
-              });
-              const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.8 });
-              const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
-
-              const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.65, 4.1), bodyMat);
-              chassis.position.y = 0.48;
-              chassis.castShadow = true;
-
-              const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.55, 2.2), glassMat);
-              cabin.position.set(0, 1.02, -0.15);
-              cabin.castShadow = true;
-
-              const roofCap = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.08, 1.95), bodyMat);
-              roofCap.position.set(0, 1.31, -0.15);
-
-              carGrp.add(chassis, cabin, roofCap);
-
-              // 4 Wheels
-              [[-0.85, -1.3], [0.85, -1.3], [-0.85, 1.3], [0.85, 1.3]].forEach(([wx, wz]) => {
-                const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.22, 14), wheelMat);
-                wheel.rotation.z = Math.PI / 2;
-                wheel.position.set(wx, 0.34, wz);
-                carGrp.add(wheel);
-              });
-
-              group.add(carGrp);
-            }
-          }
-
-        } else if (item.subType === 'wall_solid') {
-          // Stucco Concrete Perimeter Wall with Pillars & Top Cap
-          const wh = item.zHeight || 2.3;
-          const wallMat = new THREE.MeshStandardMaterial({
-            map: PBR_TEXTURES.stucco,
-            color: new THREE.Color(item.color),
-            roughness: 0.85
-          });
-          const mainWall = new THREE.Mesh(new THREE.BoxGeometry(item.w, wh, item.h), wallMat);
-          mainWall.position.y = wh / 2;
-          mainWall.castShadow = true;
-          mainWall.receiveShadow = true;
-          group.add(mainWall);
-
-          // Top coping cap
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(item.w + 0.1, 0.14, item.h + 0.16), wallMat);
-          cap.position.y = wh + 0.05;
-          cap.castShadow = true;
-          group.add(cap);
-
-          // Concrete columns every 4 meters
-          const cols = Math.max(2, Math.floor(item.w / 4) + 1);
-          for (let c = 0; c < cols; c++) {
-            const px = -item.w / 2 + (c * item.w) / (cols - 1 || 1);
-            const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, wh + 0.18, item.h + 0.22), wallMat);
-            pillar.position.set(px, (wh + 0.18) / 2, 0);
-            pillar.castShadow = true;
-            group.add(pillar);
-          }
-
-        } else if (item.subType === 'fence_steel' || item.subType === 'gate_slide') {
-          const fh = item.zHeight || 2.1;
-          const steelMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(item.color), metalness: 0.65, roughness: 0.3 });
-          const bRail = new THREE.Mesh(new THREE.BoxGeometry(item.w, 0.12, item.h), steelMat);
-          bRail.position.y = 0.2;
-          const tRail = new THREE.Mesh(new THREE.BoxGeometry(item.w, 0.12, item.h), steelMat);
-          tRail.position.y = fh - 0.1;
-          group.add(bRail, tRail);
-
-          const bars = Math.max(3, Math.floor(item.w / 0.35));
-          for (let b = 0; b <= bars; b++) {
-            const bx = -item.w / 2 + (b * item.w) / bars;
-            const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, fh, 0.06), steelMat);
-            bar.position.set(bx, fh / 2, 0);
-            bar.castShadow = true;
-            group.add(bar);
-          }
-
-        } else {
-          // Roads, Walkways, Crosswalks, Shrubs
-          const bh = Math.max(0.05, item.zHeight);
-          const mesh = new THREE.Mesh(
-            new THREE.BoxGeometry(item.w, bh, item.h),
-            new THREE.MeshStandardMaterial({ color: new THREE.Color(item.color), roughness: 0.85 })
-          );
-          mesh.position.y = bh / 2;
-          mesh.castShadow = bh > 0.2;
-          mesh.receiveShadow = true;
-          group.add(mesh);
+          sw.position.set(cx, 0.08, p.y - 1.2);
+          sw.receiveShadow = true;
+          worldGroup3D.add(sw);
         }
 
-        worldGroup3D.add(group);
+        // Build all 4 Perimeter Walls connected seamlessly at corners
+        buildPerimeterEdge3D(cx, p.y, p.w, 0, p.sides.north);
+        buildPerimeterEdge3D(p.x + p.w, cz, p.h, Math.PI / 2, p.sides.east);
+        buildPerimeterEdge3D(cx, p.y + p.h, p.w, Math.PI, p.sides.south);
+        buildPerimeterEdge3D(p.x, cz, p.h, -Math.PI / 2, p.sides.west);
+
+        // 4 Corner Pillars
+        const pillarMat = new THREE.MeshStandardMaterial({ map: PBR.plaster, roughness: 0.85 });
+        [[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h]].forEach(([vx, vz]) => {
+          const col = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.75, 0.75), pillarMat);
+          col.position.set(vx, 1.375, vz);
+          col.castShadow = true;
+          worldGroup3D.add(col);
+        });
+      }
+
+      // 3. Build All Placed Objects
+      state.items.forEach(item => {
+        const grp = buildItem3D(item);
+        worldGroup3D.add(grp);
+      });
+    }
+
+    function buildPerimeterEdge3D(x, z, length, rotY, sideType) {
+      const grp = new THREE.Group();
+      grp.position.set(x, 0, z);
+      grp.rotation.y = rotY;
+
+      const plasterMat = new THREE.MeshStandardMaterial({ map: PBR.plaster, roughness: 0.85 });
+
+      if (sideType === 'gate_front') {
+        // Left & Right solid wall segments flanking a central 22m St. Joseph School Gatehouse
+        const gateSpan = Math.min(22, length * 0.65);
+        const wingLen = Math.max(2, (length - gateSpan) / 2);
+
+        [-length / 2 + wingLen / 2, length / 2 - wingLen / 2].forEach(wx => {
+          const wMesh = new THREE.Mesh(new THREE.BoxGeometry(wingLen, 2.4, 0.4), plasterMat);
+          wMesh.position.set(wx, 1.2, 0);
+          wMesh.castShadow = true;
+          grp.add(wMesh);
+        });
+
+        // St. Joseph School Gatehouse Prefab at center
+        const gatePrefab = buildStJosephGate3D(gateSpan);
+        grp.add(gatePrefab);
+      } else if (sideType === 'canal_wall') {
+        const retWall = new THREE.Mesh(
+          new THREE.BoxGeometry(length, 1.5, 0.5),
+          new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 })
+        );
+        retWall.position.y = 0.75;
+        retWall.castShadow = true;
+        grp.add(retWall);
+      } else {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(length, 2.45, 0.45), plasterMat);
+        wall.position.y = 1.225;
+        wall.castShadow = true;
+        wall.receiveShadow = true;
+        grp.add(wall);
+      }
+
+      worldGroup3D.add(grp);
+    }
+
+    // Iconic Saint Joseph Mueang-Ake Gatehouse + Arched Sign Wall + Iron Gate + Cones
+    function buildStJosephGate3D(totalW) {
+      const g = new THREE.Group();
+      const plasterMat = new THREE.MeshStandardMaterial({ map: PBR.plaster, roughness: 0.8 });
+      const pinkTrimMat = new THREE.MeshStandardMaterial({ color: 0xfbcfe8, roughness: 0.7 });
+      const ironMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7, roughness: 0.3 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.25 });
+
+      // 1. Twin Pillar Arch Pavilion (Center-Right of gate opening)
+      const pavX = -1.2;
+      const pavW = 3.2;
+      const pavH = 3.6;
+
+      // 4 Columns of the Gate Pavilion
+      [[-pavW / 2 + 0.3, -1.1], [pavW / 2 - 0.3, -1.1], [-pavW / 2 + 0.3, 1.1], [pavW / 2 - 0.3, 1.1]].forEach(([px, pz]) => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, pavH, 0.45), plasterMat);
+        pillar.position.set(pavX + px, pavH / 2, pz);
+        pillar.castShadow = true;
+        g.add(pillar);
       });
 
-      if (state.items.length > 0 && controls3D) {
-        controls3D.target.set(sumX / state.items.length, 1.2, sumZ / state.items.length);
+      // Roof Slab + Decorative Pyramid Cage Crown
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(pavW + 0.5, 0.45, 2.8), plasterMat);
+      slab.position.set(pavX, pavH + 0.2, 0);
+      slab.castShadow = true;
+      g.add(slab);
+
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(pavW + 0.6, 0.12, 2.9), pinkTrimMat);
+      trim.position.set(pavX, pavH + 0.45, 0);
+      g.add(trim);
+
+      const cage = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.ConeGeometry(1.7, 1.6, 4)),
+        new THREE.LineBasicMaterial({ color: 0x334155 })
+      );
+      cage.rotation.y = Math.PI / 4;
+      cage.position.set(pavX, pavH + 1.3, 0);
+      g.add(cage);
+
+      // 2. Arched School Name Sign Wall ("โรงเรียนเซนต์โยเซฟเมืองเอก") to the right of pavilion
+      const signW = Math.min(9.5, totalW * 0.45);
+      const signH = 2.9;
+      const signX = pavX + pavW / 2 + signW / 2;
+
+      const signWall = new THREE.Mesh(
+        new THREE.BoxGeometry(signW, signH, 0.65),
+        new THREE.MeshStandardMaterial({ map: PBR.schoolSign, roughness: 0.6 })
+      );
+      signWall.position.set(signX, signH / 2, 0);
+      signWall.castShadow = true;
+      g.add(signWall);
+
+      // Top Arch Crown on Sign Wall
+      const archCap = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.7, 16), plasterMat);
+      archCap.rotation.x = Math.PI / 2;
+      archCap.position.set(signX, signH, 0);
+      g.add(archCap);
+
+      // 3. Sliding Black Wrought-Iron Gate with Gold Spear Tips to the left of pavilion
+      const gateW = Math.min(8.5, totalW * 0.42);
+      const gateX = pavX - pavW / 2 - gateW / 2;
+      const gateH = 2.3;
+
+      const bottomBar = new THREE.Mesh(new THREE.BoxGeometry(gateW, 0.14, 0.12), ironMat);
+      bottomBar.position.set(gateX, 0.15, 0);
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(gateW, 0.12, 0.12), ironMat);
+      topBar.position.set(gateX, gateH, 0);
+      g.add(bottomBar, topBar);
+
+      const bars = Math.floor(gateW / 0.35);
+      for (let b = 0; b <= bars; b++) {
+        const bx = gateX - gateW / 2 + (b * gateW) / bars;
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, gateH, 6), ironMat);
+        bar.position.set(bx, gateH / 2, 0);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 6), goldMat);
+        tip.position.set(bx, gateH + 0.12, 0);
+        g.add(bar, tip);
       }
+
+      // 4. Orange Traffic Cones in front of Gate
+      const coneMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 });
+      [-1.8, -0.4, 2.8].forEach(cxCone => {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.72, 12), coneMat);
+        cone.position.set(cxCone, 0.45, -1.2);
+        cone.castShadow = true;
+        g.add(cone);
+      });
+
+      return g;
+    }
+
+    function buildItem3D(item) {
+      const cx = item.x + item.w / 2;
+      const cz = item.y + item.h / 2;
+      const group = new THREE.Group();
+      group.position.set(cx, 0, cz);
+      group.rotation.y = -(item.rotation * Math.PI) / 180;
+
+      if (item.subType === 'st_joseph_gate') {
+        group.add(buildStJosephGate3D(item.w));
+        return group;
+      }
+
+      if (item.subType === 'gym_dome') {
+        // Curved Barrel-Vault Gymnasium Canopy
+        const h = item.zHeight || 11;
+        const wallH = h * 0.55;
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.3, roughness: 0.4, side: THREE.DoubleSide });
+
+        const base = new THREE.Mesh(new THREE.BoxGeometry(item.w, wallH, item.h), wallMat);
+        base.position.y = wallH / 2;
+        base.castShadow = true;
+        base.receiveShadow = true;
+        group.add(base);
+
+        const arch = new THREE.Mesh(
+          new THREE.CylinderGeometry(item.h / 2, item.h / 2, item.w + 0.6, 20, 1, false, 0, Math.PI),
+          roofMat
+        );
+        arch.rotation.z = Math.PI / 2;
+        arch.rotation.y = Math.PI / 2;
+        arch.scale.set(1, 0.65, 1);
+        arch.position.y = wallH;
+        arch.castShadow = true;
+        group.add(arch);
+        return group;
+      }
+
+      if (item.subType === 'basketball') {
+        const court = new THREE.Mesh(
+          new THREE.BoxGeometry(item.w, 0.06, item.h),
+          new THREE.MeshStandardMaterial({ map: PBR.basketball, roughness: 0.85 })
+        );
+        court.position.y = 0.09;
+        court.receiveShadow = true;
+        group.add(court);
+
+        // Two Basketball Hoops
+        const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 });
+        const boardMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+        [-item.h / 2 + 1.2, item.h / 2 - 1.2].forEach(hz => {
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 3.4, 8), poleMat);
+          pole.position.set(0, 1.7, hz);
+          const board = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.05, 0.08), boardMat);
+          board.position.set(0, 3.05, hz + (hz < 0 ? 0.35 : -0.35));
+          group.add(pole, board);
+        });
+        return group;
+      }
+
+      if (item.category === 'buildings') {
+        const totalH = item.zHeight || 12;
+        const roofH = Math.min(3.5, totalH * 0.25);
+        const wallH = totalH - roofH;
+
+        const wallMat = new THREE.MeshStandardMaterial({ map: PBR.plaster, color: new THREE.Color(item.color), roughness: 0.85 });
+        const wallBox = new THREE.Mesh(new THREE.BoxGeometry(item.w, wallH, item.h), wallMat);
+        wallBox.position.y = wallH / 2;
+        wallBox.castShadow = true;
+        wallBox.receiveShadow = true;
+        group.add(wallBox);
+
+        const floors = item.floors || Math.max(1, Math.round(wallH / 3.5));
+        const winMat = new THREE.MeshStandardMaterial({ map: PBR.window, roughness: 0.2, metalness: 0.35 });
+        for (let f = 0; f < floors; f++) {
+          const fy = (f + 0.55) * (wallH / floors);
+          const winH = (wallH / floors) * 0.45;
+          const fbWin = new THREE.Mesh(new THREE.BoxGeometry(item.w - 1.4, winH, item.h + 0.08), winMat);
+          fbWin.position.y = fy;
+          group.add(fbWin);
+        }
+
+        const roofMat = new THREE.MeshStandardMaterial({ map: PBR.roof, color: new THREE.Color(item.roofColor || '#8c4a32'), roughness: 0.65 });
+        const roofCone = new THREE.Mesh(new THREE.ConeGeometry(0.72, roofH, 4), roofMat);
+        roofCone.rotation.y = Math.PI / 4;
+        roofCone.scale.set(item.w + 1.4, 1, item.h + 1.4);
+        roofCone.position.y = wallH + roofH / 2;
+        roofCone.castShadow = true;
+        group.add(roofCone);
+        return group;
+      }
+
+      if (item.subType === 'tree') {
+        const trunkH = item.zHeight * 0.42;
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.25, 0.38, trunkH, 8),
+          new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 })
+        );
+        trunk.position.y = trunkH / 2;
+        trunk.castShadow = true;
+        const r = Math.min(item.w, item.h) / 2;
+        const crown = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(r, 1),
+          new THREE.MeshStandardMaterial({ color: new THREE.Color(item.color), roughness: 0.8 })
+        );
+        crown.position.y = trunkH + r * 0.65;
+        crown.castShadow = true;
+        group.add(trunk, crown);
+        return group;
+      }
+
+      // Default Extruded Box (Turf, Veg Bed, Pot Rack, Parking, Sidewalk)
+      const bh = Math.max(0.06, item.zHeight);
+      const mat = item.subType === 'turf'
+        ? new THREE.MeshStandardMaterial({ map: PBR.turf, roughness: 0.88 })
+        : new THREE.MeshStandardMaterial({ color: new THREE.Color(item.color), roughness: 0.82 });
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(item.w, bh, item.h), mat);
+      mesh.position.y = bh / 2 + 0.05;
+      mesh.castShadow = bh > 0.25;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      return group;
     }
 
     function animate3D() {
       if (!is3DReady) return;
       requestAnimationFrame(animate3D);
       if (state.viewMode === '3D') {
+        controls3D.enabled = true;
         controls3D.update();
+        renderer3D.render(scene3D, camera3D);
+      } else if (state.viewMode === 'STREET') {
+        controls3D.enabled = false;
+        updateStreetViewMovement();
         renderer3D.render(scene3D, camera3D);
       }
     }
@@ -1905,32 +2420,59 @@
       const v3d = document.getElementById('view3DContainer');
       const b2d = document.getElementById('btnMode2D');
       const b3d = document.getElementById('btnMode3D');
+      const bSt = document.getElementById('btnModeStreet');
+      const birdHUD = document.getElementById('birdEyeHUD');
+      const streetHUD = document.getElementById('streetViewHUD');
+      const miniBox = document.getElementById('streetMinimapBox');
+
+      const inactiveClass = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+      const activeClass = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm';
+
+      b2d.className = mode === '2D' ? activeClass : inactiveClass;
+      b3d.className = mode === '3D' ? activeClass : inactiveClass;
+      bSt.className = mode === 'STREET' ? 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-400 text-slate-950 shadow-sm' : inactiveClass;
 
       if (mode === '2D') {
         v2d.classList.remove('hidden');
         v3d.classList.add('hidden');
-        b2d.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm';
-        b3d.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
         resizeCanvas2D();
       } else {
         v2d.classList.add('hidden');
         v3d.classList.remove('hidden');
-        b3d.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm';
-        b2d.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
         rebuild3DScene();
         const wrap = document.getElementById('threeCanvasWrapper');
         camera3D.aspect = wrap.clientWidth / wrap.clientHeight;
-        camera3D.updateProjectionMatrix();
         renderer3D.setSize(wrap.clientWidth, wrap.clientHeight);
+
+        if (mode === 'STREET') {
+          birdHUD.classList.add('hidden');
+          streetHUD.classList.remove('hidden');
+          miniBox.classList.remove('hidden');
+          // Position Street View camera on Soi Ek Udon looking at Saint Joseph Mueang-Ake main gate
+          const p = state.perimeter;
+          streetCam.x = p.x + p.w / 2 - 4;
+          streetCam.y = 1.65;
+          streetCam.z = p.y - 6.5;
+          streetCam.yaw = Math.PI - 0.18;
+          streetCam.pitch = 0.04;
+          camera3D.fov = 68;
+          camera3D.updateProjectionMatrix();
+        } else {
+          birdHUD.classList.remove('hidden');
+          streetHUD.classList.add('hidden');
+          miniBox.classList.add('hidden');
+          setCameraPreset3D('satellite');
+        }
       }
     }
 
     // =========================================================================
-    // 8. DEFAULT & PRESET LAYOUTS (สวนเกษตรริมรั้วอาคารเรียนแบบภาพตัวอย่าง)
+    // 10. PRESETS (SAINT JOSEPH MUEANG-AKE & PERIMETER GARDEN)
     // =========================================================================
     function handlePresetChange(val) {
       if (!val) return;
       document.getElementById('presetSelect').value = '';
+      state.currentPreset = val;
       if (val === 'clear') {
         state.items = [];
         state.selectedId = null;
@@ -1942,47 +2484,64 @@
       loadPresetLayout(val);
     }
 
+    function resetCurrentTemplate() {
+      loadPresetLayout(state.currentPreset || 'st_joseph');
+    }
+
     function loadPresetLayout(key) {
-      if (key === 'perimeter_garden') {
-        // Inspired directly by user's reference photo: L-shaped school building corner,
-        // artificial turf corridor, raised vegetable beds along building wall,
-        // 3-tier terracotta pot racks along concrete perimeter wall, green nursery & parking lot on left!
+      if (key === 'st_joseph') {
+        // Accurate spatial layout matching Saint Joseph Mueang-Ake School satellite & street view
+        state.perimeter = {
+          enabled: true,
+          x: 16,
+          y: 16,
+          w: 56,
+          h: 68,
+          groundMaterial: 'asphalt',
+          sides: {
+            north: 'gate_front',
+            east: 'canal_wall',
+            south: 'solid_wall',
+            west: 'solid_wall'
+          }
+        };
+
         state.items = [
-          // Left Concrete Parking Lot with Parked Cars
-          { id: 'pg_park', type: 'parking_bay', category: 'parking', subType: 'parking', label: 'ลานจอดรถข้างอาคาร (6 คัน)', x: 2, y: 4, w: 6.5, h: 18, zHeight: 0.06, rotation: 0, color: '#94a3b8', slots: 6 },
+          // Outdoor Green Basketball Court (North-West Quadrant inside Gate)
+          { id: 'sj_bball', type: 'basketball_court', category: 'garden', subType: 'basketball', label: 'สนามบาสเกตบอลกลางแจ้ง', x: 22, y: 22, w: 15, h: 26, zHeight: 0.06, rotation: 0, color: '#2e6f40' },
 
-          // Artificial Turf Walkway Corridor (L-Shape around Building Corner)
-          { id: 'pg_turf_left', type: 'artificial_turf', category: 'garden', subType: 'turf', label: 'สนามหญ้าเทียมทางเดิน (ซ้าย)', x: 9.2, y: 4, w: 3.6, h: 18.5, zHeight: 0.04, rotation: 0, color: '#22c55e' },
-          { id: 'pg_turf_bottom', type: 'artificial_turf', category: 'garden', subType: 'turf', label: 'สนามหญ้าเทียมทางเดิน (ขวา)', x: 9.2, y: 19, w: 20, h: 3.6, zHeight: 0.04, rotation: 0, color: '#22c55e' },
+          // Main Multi-Story Hip-Roof Academic Building (East Wing along Canal)
+          { id: 'sj_bldg_east', type: 'school_hip_4f', category: 'buildings', subType: 'school_hip', label: 'อาคารเรียนหลัก 4 ชั้น (หลังคาปั้นหยา)', x: 52, y: 24, w: 14, h: 34, zHeight: 15.0, rotation: 0, color: '#f5efe6', roofColor: '#8c4a32', floors: 4 },
 
-          // Concrete Perimeter Wall (Left & Bottom)
-          { id: 'pg_wall_left', type: 'concrete_wall', category: 'fences', subType: 'wall_solid', label: 'กำแพงรั้วปูนด้านข้างลานจอดรถ', x: 8.8, y: 4, w: 18.8, h: 0.35, zHeight: 2.3, rotation: 90, color: '#f1ebe1' },
-          { id: 'pg_wall_bottom', type: 'concrete_wall', category: 'fences', subType: 'wall_solid', label: 'กำแพงรั้วปูนริมคลอง', x: 8.8, y: 22.6, w: 20.4, h: 0.35, zHeight: 2.3, rotation: 0, color: '#f1ebe1' },
+          // Central Connecting Academic Wing
+          { id: 'sj_bldg_center', type: 'school_hip_4f', category: 'buildings', subType: 'school_hip', label: 'อาคารอำนวยการและห้องเรียน', x: 24, y: 52, w: 30, h: 12, zHeight: 15.0, rotation: 0, color: '#f5efe6', roofColor: '#8c4a32', floors: 4 },
 
-          // 3-Tier Terracotta Pot Racks along Perimeter Wall
-          { id: 'pg_rack_left', type: 'pot_rack_3tier', category: 'garden', subType: 'pot_rack', label: 'ชั้นวางกระถางดอกไม้ 3 ชั้น (ฝั่งซ้าย)', x: 9.3, y: 5.5, w: 15.5, h: 0.85, zHeight: 1.5, rotation: 90, color: '#b45309' },
-          { id: 'pg_rack_bottom', type: 'pot_rack_3tier', category: 'garden', subType: 'pot_rack', label: 'ชั้นวางกระถางดอกไม้ 3 ชั้น (ฝั่งขวา)', x: 11.5, y: 21.6, w: 16.5, h: 0.85, zHeight: 1.5, rotation: 0, color: '#b45309' },
+          // Large Curved Barrel-Vault Gymnasium Dome (South-East near Canal)
+          { id: 'sj_gym', type: 'gym_dome', category: 'buildings', subType: 'gym_dome', label: 'โดมโรงยิมอเนกประสงค์หลังคาโค้ง', x: 38, y: 66, w: 28, h: 15, zHeight: 11.0, rotation: 0, color: '#e2e8f0', roofColor: '#cbd5e1', floors: 1 },
 
-          // Green Mesh Nursery at Far End
-          { id: 'pg_nursery_1', type: 'green_nursery', category: 'garden', subType: 'nursery', label: 'เรือนเพาะชำตาข่ายเขียว', x: 9.4, y: 4.1, w: 2.2, h: 2.0, zHeight: 2.2, rotation: 0, color: '#15803d' },
+          // Front Parking Bay inside Gate
+          { id: 'sj_park', type: 'parking_bay', category: 'garden', subType: 'parking', label: 'ลานจอดรถหน้าอาคาร', x: 40, y: 20, w: 10, h: 5, zHeight: 0.06, rotation: 0, color: '#64748b', slots: 4 },
 
-          // School Building (2-Story with Corrugated Roof & Classroom Windows)
-          { id: 'pg_school', type: 'school_2f', category: 'buildings', subType: 'school_2f', label: 'อาคารเรียน 2 ชั้น (หลังคากระเบื้อง)', x: 13.0, y: 4.2, w: 16.2, h: 14.5, zHeight: 7.8, rotation: 0, color: '#f5f0e6', roofColor: '#78716c', floors: 2 },
-
-          // Wooden Raised Vegetable Beds Hugging the School Building Wall
-          { id: 'pg_veg_left', type: 'veg_bed', category: 'garden', subType: 'veg_bed', label: 'แปลงผักสวนครัวริมผนังซ้าย', x: 11.8, y: 6.2, w: 12.2, h: 1.1, zHeight: 0.45, rotation: 90, color: '#78350f' },
-          { id: 'pg_veg_bottom', type: 'veg_bed', category: 'garden', subType: 'veg_bed', label: 'แปลงผักสวนครัวริมผนังขวา', x: 13.0, y: 18.8, w: 15.5, h: 1.1, zHeight: 0.45, rotation: 0, color: '#78350f' }
+          // Shade Trees along Perimeter & Court
+          { id: 'sj_t1', type: 'tree_shade', category: 'garden', subType: 'tree', label: 'ต้นไม้ใหญ่แนวรั้วซ้าย', x: 17, y: 20, w: 5, h: 5, zHeight: 9.0, rotation: 0, color: '#15803d' },
+          { id: 'sj_t2', type: 'tree_shade', category: 'garden', subType: 'tree', label: 'ต้นไม้ใหญ่แนวรั้วกลาง', x: 17, y: 34, w: 5, h: 5, zHeight: 9.5, rotation: 0, color: '#166534' },
+          { id: 'sj_t3', type: 'tree_shade', category: 'garden', subType: 'tree', label: 'ต้นไม้ใหญ่หน้าอาคาร', x: 39, y: 36, w: 6, h: 6, zHeight: 10.0, rotation: 0, color: '#15803d' },
+          { id: 'sj_t4', type: 'tree_shade', category: 'garden', subType: 'tree', label: 'ต้นไม้ใหญ่ทิศใต้', x: 22, y: 70, w: 6, h: 6, zHeight: 9.5, rotation: 0, color: '#166534' }
         ];
-      } else if (key === 'school_master') {
+      } else if (key === 'perimeter_garden') {
+        state.perimeter = {
+          enabled: true,
+          x: 10,
+          y: 10,
+          w: 36,
+          h: 32,
+          groundMaterial: 'turf',
+          sides: { north: 'solid_wall', east: 'canal_wall', south: 'solid_wall', west: 'solid_wall' }
+        };
         state.items = [
-          { id: 'sm_turf', type: 'artificial_turf', category: 'garden', subType: 'turf', label: 'สนามหญ้าและสวนหย่อม', x: 4, y: 4, w: 36, h: 26, zHeight: 0.04, rotation: 0, color: '#22c55e' },
-          { id: 'sm_bldg1', type: 'school_2f', category: 'buildings', subType: 'school_2f', label: 'อาคารเรียนหลัก (2 ชั้น)', x: 8, y: 6, w: 26, h: 9, zHeight: 8.0, rotation: 0, color: '#f5f0e6', roofColor: '#78716c', floors: 2 },
-          { id: 'sm_road', type: 'asphalt_road', category: 'parking', subType: 'road', label: 'ถนนทางเข้า-ออกโรงเรียน', x: 4, y: 22, w: 36, h: 6, zHeight: 0.05, rotation: 0, color: '#64748b' },
-          { id: 'sm_park', type: 'parking_bay', category: 'parking', subType: 'parking', label: 'ลานจอดรถบุคลากร (8 คัน)', x: 6, y: 16, w: 20, h: 5.5, zHeight: 0.06, rotation: 0, color: '#94a3b8', slots: 8 },
-          { id: 'sm_wall', type: 'concrete_wall', category: 'fences', subType: 'wall_solid', label: 'กำแพงรั้วหน้าโรงเรียน', x: 4, y: 30, w: 24, h: 0.35, zHeight: 2.3, rotation: 0, color: '#f1ebe1' },
-          { id: 'sm_gate', type: 'sliding_gate', category: 'fences', subType: 'gate_slide', label: 'ประตูรั้วบานเลื่อนหลัก', x: 28, y: 30, w: 7, h: 0.4, zHeight: 2.2, rotation: 0, color: '#1e293b' },
-          { id: 'sm_guard', type: 'guardhouse_gate', category: 'buildings', subType: 'guardhouse', label: 'ป้อมยาม', x: 35.5, y: 26.5, w: 3.5, h: 3, zHeight: 3.2, rotation: 0, color: '#e2e8f0', roofColor: '#0284c7', floors: 1 },
-          { id: 'sm_veg', type: 'veg_bed', category: 'garden', subType: 'veg_bed', label: 'แปลงเกษตรพอเพียง', x: 28, y: 17, w: 10, h: 1.2, zHeight: 0.45, rotation: 0, color: '#78350f' }
+          { id: 'pg_school', type: 'school_hip_3f', category: 'buildings', subType: 'school_hip', label: 'อาคารเรียน 2 ชั้น', x: 16, y: 15, w: 22, h: 16, zHeight: 8.5, rotation: 0, color: '#f5efe6', roofColor: '#78716c', floors: 2 },
+          { id: 'pg_veg1', type: 'veg_bed', category: 'garden', subType: 'veg_bed', label: 'แปลงผักสวนครัวริมผนัง', x: 16, y: 32, w: 22, h: 1.5, zHeight: 0.45, rotation: 0, color: '#78350f' },
+          { id: 'pg_pot1', type: 'pot_rack_3tier', category: 'garden', subType: 'pot_rack', label: 'ชั้นวางกระถางต้นไม้ 3 ชั้น', x: 14, y: 39, w: 26, h: 1.2, zHeight: 1.5, rotation: 0, color: '#b45309' }
         ];
       }
 
@@ -1990,17 +2549,17 @@
       pushHistory();
       resetCamera2D();
       syncAll();
-      showToast('โหลดเทมเพลตตัวอย่างสำเร็จ');
+      showToast('โหลดผังโครงการสำเร็จ');
     }
 
     // =========================================================================
-    // 9. INSPECTOR, REAL-TIME BOQ & EXPORT TOOLS
+    // 11. INSPECTOR, CLEAN 90° ROTATE, BOQ & SAVE/LOAD/EXPORT
     // =========================================================================
     function syncAll() {
       syncInspector();
       updateBOQTable();
       draw2D();
-      if (state.viewMode === '3D') rebuild3DScene();
+      if (state.viewMode !== '2D') rebuild3DScene();
     }
 
     function syncInspector() {
@@ -2035,7 +2594,6 @@
       const item = state.items.find(it => it.id === state.selectedId);
       if (!item) return;
       if (['x', 'y', 'w', 'h', 'zHeight', 'rotation'].includes(prop) && isNaN(val)) return;
-
       item[prop] = val;
       if (prop === 'w' && item.subType === 'parking') {
         item.slots = Math.max(1, Math.round(item.w / 2.5));
@@ -2044,18 +2602,26 @@
       syncAll();
     }
 
-    function rotateSelectedBy(deg) {
+    // Clean 90-degree rotation swapping W and H around center so walls stay aligned on grid!
+    function rotateSelected90Clean() {
       const item = state.items.find(it => it.id === state.selectedId);
       if (!item) return;
-      item.rotation = (((item.rotation + deg) % 360) + 360) % 360;
+      const cx = item.x + item.w / 2;
+      const cy = item.y + item.h / 2;
+      const oldW = item.w;
+      item.w = item.h;
+      item.h = oldW;
+      item.x = snapValue(cx - item.w / 2);
+      item.y = snapValue(cy - item.h / 2);
       pushHistory();
       syncAll();
+      showToast('หมุน 90° และจัดแนวลงบล็อกกริดแล้ว');
     }
 
     function duplicateSelected() {
       const item = state.items.find(it => it.id === state.selectedId);
       if (!item) return;
-      const clone = { ...item, id: 'item_' + Date.now(), x: item.x + 1.5, y: item.y + 1.5 };
+      const clone = { ...item, id: 'item_' + Date.now(), x: snapValue(item.x + 2), y: snapValue(item.y + 2) };
       state.items.push(clone);
       state.selectedId = clone.id;
       pushHistory();
@@ -2072,110 +2638,53 @@
       showToast('ลบวัตถุเรียบร้อยแล้ว');
     }
 
-    function calculateBOQ() {
+    function updateBOQTable() {
       let buildingArea = 0;
       let turfArea = 0;
-      let fenceLen = 0;
+      let fenceLen = state.perimeter.enabled ? (state.perimeter.w + state.perimeter.h) * 2 : 0;
       let parkingSlots = 0;
-      let gardenUnits = 0;
 
       state.items.forEach(it => {
         const area = it.w * it.h;
         if (it.category === 'buildings') buildingArea += area;
-        else if (it.subType === 'turf') turfArea += area;
-        else if (it.category === 'fences') fenceLen += Math.max(it.w, it.h);
+        else if (['turf', 'basketball'].includes(it.subType)) turfArea += area;
+        else if (it.category === 'gate_fence') fenceLen += Math.max(it.w, it.h);
         else if (it.subType === 'parking') parkingSlots += it.slots || Math.max(1, Math.round(it.w / 2.5));
-        else if (['veg_bed', 'pot_rack', 'nursery'].includes(it.subType)) gardenUnits += 1;
       });
 
-      // Unit Rates (THB)
-      const costBldg = Math.round(buildingArea * 12500);
-      const costTurf = Math.round(turfArea * 450);
-      const costFence = Math.round(fenceLen * 2800);
-      const costPark = Math.round(parkingSlots * 8500);
-      const costGarden = Math.round(gardenUnits * 4500);
-      const total = costBldg + costTurf + costFence + costPark + costGarden;
+      const costBldg = Math.round(buildingArea * 13500);
+      const costTurf = Math.round(turfArea * 650);
+      const costFence = Math.round(fenceLen * 3200);
+      const costPark = Math.round(parkingSlots * 9000);
+      const total = costBldg + costTurf + costFence + costPark;
 
-      return {
-        buildingArea: Math.round(buildingArea * 10) / 10,
-        turfArea: Math.round(turfArea * 10) / 10,
-        fenceLen: Math.round(fenceLen * 10) / 10,
-        parkingSlots,
-        gardenUnits,
-        costBldg, costTurf, costFence, costPark, costGarden, total
-      };
-    }
-
-    function updateBOQTable() {
-      const b = calculateBOQ();
       document.getElementById('boqItemCount').textContent = `${state.items.length} รายการ`;
-      document.getElementById('boqBuilding').textContent = `${b.buildingArea.toLocaleString()} ตร.ม.`;
-      document.getElementById('costBuilding').textContent = b.costBldg.toLocaleString();
-      document.getElementById('boqTurf').textContent = `${b.turfArea.toLocaleString()} ตร.ม.`;
-      document.getElementById('costTurf').textContent = b.costTurf.toLocaleString();
-      document.getElementById('boqFence').textContent = `${b.fenceLen.toLocaleString()} ม.`;
-      document.getElementById('costFence').textContent = b.costFence.toLocaleString();
-      document.getElementById('boqParking').textContent = `${b.parkingSlots.toLocaleString()} คัน`;
-      document.getElementById('costParking').textContent = b.costPark.toLocaleString();
-      document.getElementById('boqGardenUnits').textContent = `${b.gardenUnits.toLocaleString()} ชุด`;
-      document.getElementById('costGardenUnits').textContent = b.costGarden.toLocaleString();
-      document.getElementById('boqTotalCost').textContent = `฿${b.total.toLocaleString()}`;
-    }
-
-    function openBOQModal() {
-      const b = calculateBOQ();
-      document.getElementById('modalTitle').textContent = 'รายงานสรุปปริมาณงานและประมาณราคา (BOQ)';
-      document.getElementById('modalBody').innerHTML = `
-        <div class="space-y-3">
-          <p class="text-slate-600">สรุปปริมาณงานก่อสร้างและจัดภูมิทัศน์คำนวณอัตโนมัติจากขนาดจริงบนผังแปลน (1 ช่อง = 1 เมตร):</p>
-          <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-100 text-slate-700">
-                <tr>
-                  <th class="p-2.5">หมวดหมู่งาน</th>
-                  <th class="p-2.5 text-right">ปริมาณงาน</th>
-                  <th class="p-2.5 text-right">ประมาณการ (บาท)</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr><td class="p-2.5">1. งานอาคารเรียนและสิ่งปลูกสร้าง</td><td class="p-2.5 text-right font-mono">${b.buildingArea} ตร.ม.</td><td class="p-2.5 text-right font-mono">${b.costBldg.toLocaleString()}</td></tr>
-                <tr><td class="p-2.5">2. งานปูหญ้าเทียมและพื้นที่สีเขียว</td><td class="p-2.5 text-right font-mono">${b.turfArea} ตร.ม.</td><td class="p-2.5 text-right font-mono">${b.costTurf.toLocaleString()}</td></tr>
-                <tr><td class="p-2.5">3. งานกำแพงรั้วปูนและประตูทางเข้า</td><td class="p-2.5 text-right font-mono">${b.fenceLen} เมตร</td><td class="p-2.5 text-right font-mono">${b.costFence.toLocaleString()}</td></tr>
-                <tr><td class="p-2.5">4. งานลานจอดรถคอนกรีตและตีเส้น</td><td class="p-2.5 text-right font-mono">${b.parkingSlots} ช่องจอด</td><td class="p-2.5 text-right font-mono">${b.costPark.toLocaleString()}</td></tr>
-                <tr><td class="p-2.5">5. งานแปลงผักยกสูง ชั้นกระถาง และเรือนเพาะชำ</td><td class="p-2.5 text-right font-mono">${b.gardenUnits} ชุด</td><td class="p-2.5 text-right font-mono">${b.costGarden.toLocaleString()}</td></tr>
-              </tbody>
-              <tfoot class="bg-emerald-50 font-bold text-emerald-900">
-                <tr><td colspan="2" class="p-2.5">รวมงบประมาณโครงการทั้งสิ้น</td><td class="p-2.5 text-right font-mono text-emerald-700">฿${b.total.toLocaleString()} บาท</td></tr>
-              </tfoot>
-            </table>
-          </div>
-        </div>
-      `;
-      const modal = document.getElementById('customModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('customModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      document.getElementById('boqBuilding').textContent = `${Math.round(buildingArea).toLocaleString()} ตร.ม.`;
+      document.getElementById('costBuilding').textContent = costBldg.toLocaleString();
+      document.getElementById('boqTurf').textContent = `${Math.round(turfArea).toLocaleString()} ตร.ม.`;
+      document.getElementById('costTurf').textContent = costTurf.toLocaleString();
+      document.getElementById('boqFence').textContent = `${Math.round(fenceLen).toLocaleString()} ม.`;
+      document.getElementById('costFence').textContent = costFence.toLocaleString();
+      document.getElementById('boqParking').textContent = `${parkingSlots.toLocaleString()} คัน`;
+      document.getElementById('costParking').textContent = costPark.toLocaleString();
+      document.getElementById('boqTotalCost').textContent = `฿${total.toLocaleString()}`;
     }
 
     function saveProjectJSON() {
-      const data = {
-        app: 'School Site Planner & Landscape CAD v2.0',
+      const payload = {
+        app: 'School Site Planner & Landscape CAD v3.0',
         savedAt: new Date().toISOString(),
+        perimeter: state.perimeter,
         items: state.items
       };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `school-landscape-cad-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `st-joseph-site-cad-v3-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('บันทึกไฟล์โปรเจกต์ (.json) แล้ว');
+      showToast('บันทึกโปรเจกต์ (.json) เรียบร้อย');
     }
 
     function loadProjectJSON(e) {
@@ -2187,6 +2696,7 @@
           const parsed = JSON.parse(ev.target.result);
           if (Array.isArray(parsed.items)) {
             state.items = parsed.items;
+            if (parsed.perimeter) state.perimeter = parsed.perimeter;
             state.selectedId = null;
             pushHistory();
             resetCamera2D();
@@ -2202,39 +2712,27 @@
     }
 
     function exportImageReport() {
-      const b = calculateBOQ();
       const out = document.createElement('canvas');
-      const footerH = 110;
-      out.width = Math.max(960, canvas.width);
-      out.height = canvas.height + footerH;
+      out.width = Math.max(1024, canvas.width);
+      out.height = canvas.height + 90;
       const oCtx = out.getContext('2d');
-
       draw2D(oCtx, out.width, canvas.height, true);
 
       const y0 = canvas.height;
       oCtx.fillStyle = '#0f172a';
-      oCtx.fillRect(0, y0, out.width, footerH);
-
+      oCtx.fillRect(0, y0, out.width, 90);
       oCtx.fillStyle = '#10b981';
-      oCtx.font = 'bold 18px Prompt, sans-serif';
-      oCtx.fillText('SCHOOL SITE PLANNER & LANDSCAPE CAD v2.0 - สรุปผังโครงการ', 24, y0 + 34);
-
-      oCtx.fillStyle = '#f8fafc';
-      oCtx.font = '14px Prompt, sans-serif';
-      oCtx.fillText(
-        `• อาคารเรียน: ${b.buildingArea} ตร.ม.  |  • หญ้าเทียม/สวน: ${b.turfArea} ตร.ม.  |  • กำแพงรั้ว: ${b.fenceLen} ม.  |  • จอดรถ: ${b.parkingSlots} คัน  |  • แปลงผัก/กระถาง: ${b.gardenUnits} ชุด`,
-        24, y0 + 66
-      );
-
-      oCtx.fillStyle = '#94a3b8';
-      oCtx.font = '12px Inter, sans-serif';
-      oCtx.fillText(`ประมาณการงบประมาณรวม: ฿${b.total.toLocaleString()} บาท  |  มาตราส่วน 1 ช่อง = 1 เมตร`, 24, y0 + 92);
+      oCtx.font = 'bold 17px Prompt, sans-serif';
+      oCtx.fillText('SCHOOL SITE PLANNER & LANDSCAPE CAD v3.0 — ผังบริเวณโรงเรียนเซนต์โยเซฟเมืองเอก', 24, y0 + 34);
+      oCtx.fillStyle = '#e2e8f0';
+      oCtx.font = '13px Prompt, sans-serif';
+      oCtx.fillText(`มาตราส่วน 1 ช่องกริด = 1 เมตร  |  ขอบเขตที่ดิน: ${state.perimeter.w}ม. × ${state.perimeter.h}ม.  |  งบประมาณรวม: ${document.getElementById('boqTotalCost').textContent}`, 24, y0 + 64);
 
       const a = document.createElement('a');
-      a.download = `school-siteplan-v2-${Date.now()}.png`;
+      a.download = `site-plan-v3-${Date.now()}.png`;
       a.href = out.toDataURL('image/png');
       a.click();
-      showToast('ส่งออกภาพแปลน (.png) เรียบร้อยแล้ว');
+      showToast('ส่งออกภาพแปลน (.png) เรียบร้อย');
     }
 
     let toastTimer;
@@ -2243,19 +2741,19 @@
       document.getElementById('toastText').textContent = msg;
       t.classList.remove('opacity-0');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2400);
+      toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2500);
     }
 
     // Keyboard Shortcuts
     window.addEventListener('keydown', e => {
+      keysPressed[e.code] = true;
       if (e.code === 'Space' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
         state.spacePressed = true;
         canvas.style.cursor = 'grab';
       }
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
       if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedId) {
-        e.preventDefault();
-        deleteSelected();
+        e.preventDefault(); deleteSelected();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault(); undo();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
@@ -2266,6 +2764,7 @@
     });
 
     window.addEventListener('keyup', e => {
+      keysPressed[e.code] = false;
       if (e.code === 'Space') {
         state.spacePressed = false;
         canvas.style.cursor = 'crosshair';
@@ -2274,7 +2773,7 @@
 
     window.addEventListener('resize', () => {
       resizeCanvas2D();
-      if (is3DReady && state.viewMode === '3D') {
+      if (is3DReady && state.viewMode !== '2D') {
         const wrap = document.getElementById('threeCanvasWrapper');
         camera3D.aspect = wrap.clientWidth / wrap.clientHeight;
         camera3D.updateProjectionMatrix();
@@ -2283,14 +2782,13 @@
     });
 
     // =========================================================================
-    // 10. STARTUP BOOTSTRAP
+    // 12. STARTUP BOOTSTRAP
     // =========================================================================
     window.onload = function () {
       lucide.createIcons();
-      renderPalette();
+      renderLeftSidebar();
       resizeCanvas2D();
-      // Automatically load the 'สวนเกษตรริมรั้วอาคารเรียน' layout on startup
-      loadPresetLayout('perimeter_garden');
+      loadPresetLayout('st_joseph');
     };
   </script>
 </body>
