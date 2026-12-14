@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>School Site Planner & Landscape CAD v4.0 — Saint Joseph Mueang-Ake Edition</title>
+  <title>All-in-One School Site & Landscape Planner v5.0 (Satellite & Street View Edition)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Prompt & Inter -->
@@ -36,30 +36,30 @@
     <!-- Brand -->
     <div class="flex items-center gap-2.5">
       <div class="bg-emerald-500 text-slate-950 p-2 rounded-xl shadow-sm flex items-center justify-center">
-        <i data-lucide="map-pinned" class="w-5 h-5"></i>
+        <i data-lucide="satellite" class="w-5 h-5"></i>
       </div>
       <div>
         <div class="flex items-center gap-2">
           <h1 class="font-bold text-white text-xs sm:text-sm md:text-base tracking-wide leading-tight">
-            SCHOOL SITE PLANNER & LANDSCAPE CAD <span class="text-emerald-400">v4.0</span>
+            ALL-IN-ONE SCHOOL SITE & LANDSCAPE PLANNER <span class="text-emerald-400">v5.0</span>
           </h1>
-          <span class="hidden xl:inline-block text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
-            Saint Joseph Mueang-Ake • Full 3D Campus, Wall Farm & Street View
+          <span class="hidden xl:inline-block text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full">
+            Esri Real-World Satellite • Saint Joseph Mueang-Ake
           </span>
         </div>
-        <p class="text-[11px] text-slate-400 hidden sm:block">ผังโรงเรียน 3D เสมือนจริง สวนเกษตรริมกำแพงอาคารเรียน ซุ้มประตูหน้าซอยเอกอุดร และกำแพงล้อมรอบ 4 ด้าน</p>
+        <p class="text-[11px] text-slate-400 hidden sm:block">ผังโรงเรียน 2D/3D บนภาพดาวเทียมจริงทั่วโลก สวนเกษตรริมกำแพง และ Google Street View ซอยเอกอุดร</p>
       </div>
     </div>
 
-    <!-- Center Mode Switcher -->
+    <!-- Center View Mode Switcher -->
     <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
       <button id="btnMode2D" onclick="setViewMode('2D')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
         <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-        <span>2D CAD & แผนที่ดาวเทียม</span>
+        <span>2D Plan View (CAD & ดาวเทียม)</span>
       </button>
       <button id="btnMode3D" onclick="setViewMode('3D')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm">
         <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-        <span>3D Google Map & สวนเกษตร</span>
+        <span>3D Realistic View (ดาวเทียม & สวนเกษตร)</span>
       </button>
       <button id="btnModeStreet" onclick="setViewMode('STREET')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
         <i data-lucide="user-round" class="w-3.5 h-3.5"></i>
@@ -86,7 +86,7 @@
       <select id="presetSelect" onchange="handlePresetChange(this.value)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs rounded-xl px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
         <option value="">📂 เลือกเทมเพลตผัง...</option>
         <option value="st_joseph_full">🏫 รร.เซนต์โยเซฟเมืองเอก + สวนเกษตรริมรั้ว (ครบชุด)</option>
-        <option value="wall_farm_only">🌱 สวนเกษตรมุมอาคารเรียน 2 ชั้น</option>
+        <option value="wall_farm_only">🌱 เฉพาะสวนเกษตรมุมอาคารเรียน 2 ชั้น</option>
         <option value="clear">🗑️ ล้างกระดาน (Clear)</option>
       </select>
 
@@ -117,12 +117,16 @@
   <!-- MAIN WORKSPACE -->
   <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
 
-    <!-- LEFT SIDEBAR: OBJECT LIBRARY + PERIMETER & SATELLITE TOOLS -->
-    <aside class="w-full lg:w-80 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col z-20 max-h-[36vh] lg:max-h-full shadow-xs">
+    <!-- LEFT SIDEBAR: OBJECT LIBRARY + PERIMETER & REAL-WORLD SATELLITE TOOLS -->
+    <aside class="w-full lg:w-80 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col z-20 max-h-[38vh] lg:max-h-full shadow-xs">
       <!-- Category Tabs -->
       <div class="grid grid-cols-5 border-b border-slate-200 bg-slate-50 p-1 gap-0.5">
-        <button onclick="switchCategory('garden')" id="tab-garden" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white text-emerald-700 shadow-xs transition">
-          <i data-lucide="sprout" class="w-4 h-4 mb-0.5 text-emerald-600"></i>
+        <button onclick="switchCategory('satellite')" id="tab-satellite" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white text-emerald-700 shadow-xs transition">
+          <i data-lucide="satellite" class="w-4 h-4 mb-0.5 text-sky-600"></i>
+          <span>ดาวเทียมจริง</span>
+        </button>
+        <button onclick="switchCategory('garden')" id="tab-garden" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 hover:bg-white/60 transition">
+          <i data-lucide="sprout" class="w-4 h-4 mb-0.5"></i>
           <span>สวนเกษตร</span>
         </button>
         <button onclick="switchCategory('buildings')" id="tab-buildings" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 hover:bg-white/60 transition">
@@ -137,15 +141,11 @@
           <i data-lucide="square-dashed-bottom" class="w-4 h-4 mb-0.5"></i>
           <span>กำแพงรอบด้าน</span>
         </button>
-        <button onclick="switchCategory('satellite')" id="tab-satellite" class="cat-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] font-medium text-slate-600 hover:bg-white/60 transition">
-          <i data-lucide="satellite" class="w-4 h-4 mb-0.5"></i>
-          <span>ภาพดาวเทียม</span>
-        </button>
       </div>
 
       <!-- Sub-header info -->
       <div class="px-3 py-1.5 bg-emerald-50/90 border-b border-emerald-100 flex items-center justify-between text-[11px] text-emerald-900">
-        <span id="categoryTitleText" class="font-semibold">สวนเกษตรริมกำแพง & ลานจอดรถ</span>
+        <span id="categoryTitleText" class="font-semibold">แผนที่ดาวเทียมจริงทั่วโลก (Esri & Google Scale)</span>
         <span class="font-mono text-[10px] bg-white px-1.5 py-0.5 rounded border border-emerald-200">1 ช่อง = 1 ม.</span>
       </div>
 
@@ -179,8 +179,8 @@
             </div>
             <span class="text-slate-300 hidden md:inline">|</span>
             <label class="flex items-center gap-1.5 cursor-pointer select-none">
-              <input type="checkbox" id="chkContext2D" checked onchange="toggleContextMap(this.checked)" class="accent-emerald-600 rounded" />
-              <span class="font-medium text-slate-700">บริบทซอยเอกอุดร/คลอง</span>
+              <input type="checkbox" id="chkEsri2D" checked onchange="toggleEsriSatellite(this.checked)" class="accent-sky-600 rounded" />
+              <span class="font-semibold text-sky-800">ภาพดาวเทียมจริง Esri</span>
             </label>
           </div>
 
@@ -213,6 +213,11 @@
             <span>สร้างกำแพงและพื้นล้อมรอบ 4 ด้านอัตโนมัติ</span>
           </button>
         </div>
+
+        <!-- Esri Attribution -->
+        <div class="absolute bottom-2 right-2 bg-white/85 backdrop-blur px-2 py-0.5 rounded text-[10px] text-slate-600 border border-slate-200">
+          Satellite Imagery © Esri, Maxar, Earthstar Geographics
+        </div>
       </div>
 
       <!-- 3D VIEWPORT (GOOGLE MAP 3D, WALL FARM DRONE, WALKTHROUGH & STREET VIEW) -->
@@ -223,8 +228,8 @@
         <div id="streetViewHUD" class="hidden absolute top-3 left-3 bg-slate-950/90 backdrop-blur text-white p-3.5 rounded-xl shadow-2xl border border-slate-800 w-72 z-20">
           <div class="flex items-start justify-between">
             <div>
-              <div class="text-sm font-bold text-white leading-snug">324 เอกอุดร</div>
-              <div class="text-[11px] text-slate-300">ตำบล หลักหก, ปทุมธานี</div>
+              <div id="svTitleText" class="text-sm font-bold text-white leading-snug">324 เอกอุดร</div>
+              <div id="svSubtitleText" class="text-[11px] text-slate-300">ตำบล หลักหก, ปทุมธานี</div>
             </div>
             <span class="bg-amber-500 text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded-full">Google Street View</span>
           </div>
@@ -250,24 +255,24 @@
               <i data-lucide="camera" class="w-3.5 h-3.5"></i> มุมมอง 3D:
             </span>
             <button id="camBtn-satellite" onclick="setCameraPreset3D('satellite')" class="cam-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500 text-slate-950 shadow-xs transition">
-              🛰️ Google Map 3D (มุมสูงดาวเทียม)
+              🛰️ Google Map 3D (ดาวเทียมจริง)
             </button>
             <button id="camBtn-farm_drone" onclick="setCameraPreset3D('farm_drone')" class="cam-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
-              🚁 มุมสวนเกษตรมุมตึก (Drone View)
+              🚁 Corner Wall Farm (มุมตึก 2 ชั้น)
             </button>
             <button id="camBtn-farm_walk" onclick="setCameraPreset3D('farm_walk')" class="cam-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
-              🌱 เดินชมสวนริมกำแพง (Walkthrough)
+              🌱 Garden Walkway (เดินชมสวน)
             </button>
             <button onclick="setViewMode('STREET')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
-              🏛️ Google Street View (ซุ้มประตูหน้า รร.)
+              🏛️ Google Street View (ซุ้มประตู)
             </button>
           </div>
         </div>
 
-        <!-- Bottom Left 3D Navigation Helper -->
+        <!-- Bottom Left 3D Navigation Helper + Esri Attribution -->
         <div id="nav3DHint" class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-[11px] hidden sm:flex items-center gap-2">
           <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-emerald-400"></i>
-          <span>คลิกซ้ายลาก = หมุน 360° | คลิกขวาลาก = เลื่อนตำแหน่ง | Scroll = ซูมเข้า-ออก</span>
+          <span>คลิกซ้ายลาก = หมุน 360° | คลิกขวาลาก = เลื่อนตำแหน่ง | Scroll = ซูม • Satellite © Esri</span>
         </div>
 
         <!-- Bottom Right Sun Time Slider (07:00 - 17:30) -->
@@ -287,7 +292,7 @@
     </main>
 
     <!-- RIGHT SIDEBAR: PROPERTIES & REAL-TIME BOQ ESTIMATOR -->
-    <aside class="w-full lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col z-20 max-h-[36vh] lg:max-h-full overflow-y-auto">
+    <aside class="w-full lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col z-20 max-h-[38vh] lg:max-h-full overflow-y-auto">
 
       <!-- Selected Item Inspector -->
       <div class="p-3.5 border-b border-slate-200">
@@ -307,7 +312,7 @@
         </div>
 
         <div id="noSelectionState" class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-3 text-center">
-          <p class="text-xs text-slate-500">สลับไปโหมด <b>"2D CAD & แผนที่ดาวเทียม"</b> เพื่อคลิกเลือก ย้าย หรือเพิ่มแปลงผักและอาคารลงตรงบล็อกกริด</p>
+          <p class="text-xs text-slate-500">สลับไปโหมด <b>"2D Plan View"</b> เพื่อคลิกเลือก ย้าย หรือวางแปลงผักและอาคารบนภาพถ่ายดาวเทียมจริง</p>
         </div>
 
         <div id="inspectorForm" class="hidden space-y-2 text-xs">
@@ -417,15 +422,10 @@
         </div>
 
         <div class="mt-3 p-2.5 rounded-xl bg-slate-900 text-slate-200 text-[11px] leading-relaxed">
-          <div class="font-semibold text-emerald-400 mb-1 flex items-center gap-1">
-            <i data-lucide="compass" class="w-3.5 h-3.5"></i> 4 มุมมองในฉาก 3D เดียวกัน
+          <div class="font-semibold text-sky-400 mb-1 flex items-center gap-1">
+            <i data-lucide="globe-2" class="w-3.5 h-3.5"></i> ภาพดาวเทียมจริงทั่วโลก (Esri World Imagery)
           </div>
-          <ul class="space-y-1 text-slate-300 text-[10.5px]">
-            <li>• <b>Google Map 3D:</b> มุมสูงดาวเทียมเห็นทั้ง รร. คลอง ลานจอดรถ และซอยเอกอุดร</li>
-            <li>• <b>มุมสวนเกษตรมุมตึก:</b> มุมโดรนเห็นมุมตึก 2 ชั้น แปลงผัก หญ้าเทียม และชั้นวางกระถาง</li>
-            <li>• <b>เดินชมสวนริมกำแพง:</b> มุมระดับสายตาในทางเดินหญ้าเทียมริมแปลงผัก</li>
-            <li>• <b>Google Street View:</b> ยืนหน้าซุ้มประตูโรงเรียนเซนต์โยเซฟเมืองเอก</li>
-          </ul>
+          <p class="text-[10.5px] text-slate-300">ระบบดึงภาพถ่ายดาวเทียมจริงจากฐานข้อมูลสาธารณะ Esri มาปูบนพื้น 3D และ 2D โดยอัตโนมัติ คุณสามารถพิมพ์พิกัดละติจูด/ลองจิจูดของสถานที่ใดก็ได้ในโลกในแท็บ <b>"ดาวเทียมจริง"</b> ด้านซ้ายมือครับ</p>
         </div>
       </div>
     </aside>
@@ -566,11 +566,11 @@
     };
 
     const CATEGORY_TITLES = {
+      satellite: 'แผนที่ดาวเทียมจริงทั่วโลก (Esri & Google Scale)',
       garden: 'สวนเกษตรริมกำแพง & ลานจอดรถ',
       buildings: 'อาคารเรียน 2 ชั้น & โดมโรงยิม',
       gate_fence: 'ซุ้มประตูโรงเรียนเซนต์โยเซฟฯ & รั้ว',
-      perimeter: 'ตั้งค่ากำแพงและพื้นรอบด้าน (4 ด้าน)',
-      satellite: 'ภาพถ่ายดาวเทียม & ปรับสเกล Google Maps'
+      perimeter: 'ตั้งค่ากำแพงและพื้นรอบด้าน (4 ด้าน)'
     };
 
     // =========================================================================
@@ -580,10 +580,10 @@
       items: [],
       perimeter: {
         enabled: true,
-        x: 16,
+        x: 24,
         y: 16,
-        w: 58,
-        h: 68,
+        w: 48,
+        h: 66,
         groundMaterial: 'asphalt',
         sides: {
           north: 'gate_front',   // ซอยเอกอุดร + ซุ้มประตูโรงเรียนเซนต์โยเซฟเมืองเอก
@@ -593,25 +593,34 @@
         }
       },
       satellite: {
-        showContext: true,
-        useEsriTiles: false,
+        useEsriLive: true,
+        locationName: 'โรงเรียนเซนต์โยเซฟเมืองเอก (ซอยเอกอุดร ต.หลักหก จ.ปทุมธานี)',
+        lat: 13.9635,
+        lng: 100.5915,
+        zoom: 18,
+        esriCanvas: null,
+        esriTexture: null,
+        esriWorldWidth: 260,
+        esriStatus: 'กำลังโหลดภาพดาวเทียมจริง...',
+        // Custom screenshot overlay
         imageDataUrl: null,
         imgObj: null,
         x: 0,
         y: 0,
         w: 110,
         h: 90,
-        opacity: 0.72
+        rotation: 0,
+        opacity: 0.85
       },
       selectedId: null,
       hoveredId: null,
-      viewMode: '3D', // Start directly in 3D Google Map & Wall Farm View!
-      activeCamPreset: 'farm_drone',
+      viewMode: '3D',
+      activeCamPreset: 'satellite',
       snapStep: 1.0,
       pixelsPerMeter: 10,
       panX: 80,
       panY: 40,
-      currentCategory: 'garden',
+      currentCategory: 'satellite',
       currentPreset: 'st_joseph_full',
       spacePressed: false,
       alignGuides: []
@@ -619,9 +628,9 @@
 
     // Street View Camera State
     let streetCam = {
-      x: 42,
+      x: 44,
       y: 1.65,
-      z: 6.5,
+      z: 9.5,
       yaw: Math.PI - 0.16,
       pitch: 0.04
     };
@@ -678,7 +687,123 @@
     }
 
     // =========================================================================
-    // 3. LEFT SIDEBAR RENDERER (5 TABS)
+    // 3. LIVE ESRI WORLD IMAGERY XYZ TILE ENGINE (REAL-WORLD SATELLITE)
+    // =========================================================================
+    function latLngToTileFloat(lat, lng, zoom) {
+      const n = Math.pow(2, zoom);
+      const x = ((lng + 180) / 360) * n;
+      const latRad = (lat * Math.PI) / 180;
+      const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+      return { x, y };
+    }
+
+    function fetchEsriSatelliteGrid() {
+      const { lat, lng, zoom } = state.satellite;
+      state.satellite.esriStatus = 'กำลังโหลดภาพถ่ายดาวเทียมจริงจาก Esri...';
+      if (state.currentCategory === 'satellite') renderLeftSidebar();
+
+      // Calculate exact real-world meters per pixel at this latitude & zoom
+      const metersPerPixel = (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom);
+      const gridCount = 3; // 3x3 tiles = 768x768 px high-res imagery
+      const tileSize = 256;
+      const totalPx = gridCount * tileSize;
+      state.satellite.esriWorldWidth = Math.round(totalPx * metersPerPixel * 10) / 10;
+
+      const tFloat = latLngToTileFloat(lat, lng, zoom);
+      const centerTileX = Math.floor(tFloat.x);
+      const centerTileY = Math.floor(tFloat.y);
+
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = totalPx;
+      offCanvas.height = totalPx;
+      const octx = offCanvas.getContext('2d');
+
+      // Fallback earthy satellite base color while tiles stream in
+      octx.fillStyle = '#2c3e2e';
+      octx.fillRect(0, 0, totalPx, totalPx);
+
+      let loadedCount = 0;
+      const totalTiles = gridCount * gridCount;
+
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const tx = centerTileX + dx;
+          const ty = centerTileY + dy;
+          const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${tx}`;
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            octx.drawImage(img, (dx + 1) * tileSize, (dy + 1) * tileSize, tileSize, tileSize);
+            loadedCount++;
+            if (loadedCount === totalTiles) {
+              state.satellite.esriCanvas = offCanvas;
+              const tex = new THREE.CanvasTexture(offCanvas);
+              tex.encoding = THREE.sRGBEncoding;
+              if (renderer3D) tex.anisotropy = renderer3D.capabilities.getMaxAnisotropy();
+              tex.needsUpdate = true;
+              state.satellite.esriTexture = tex;
+              state.satellite.esriStatus = `เชื่อมต่อภาพดาวเทียมจริงแล้ว (${state.satellite.esriWorldWidth}×${state.satellite.esriWorldWidth} ม.)`;
+              if (state.currentCategory === 'satellite') renderLeftSidebar();
+              syncAll();
+              showToast('โหลดภาพถ่ายดาวเทียมจริง Esri World Imagery สำเร็จ');
+            }
+          };
+          img.onerror = () => {
+            loadedCount++;
+            if (loadedCount === totalTiles) {
+              state.satellite.esriStatus = 'ไม่สามารถดึงไทล์ออนไลน์ได้ (ใช้ภาพจำลอง/อัปโหลดแทน)';
+              if (state.currentCategory === 'satellite') renderLeftSidebar();
+            }
+          };
+          img.src = url;
+        }
+      }
+    }
+
+    function jumpToPresetLocation(val) {
+      if (!val) return;
+      const presets = {
+        st_joseph: { name: 'โรงเรียนเซนต์โยเซฟเมืองเอก (ซอยเอกอุดร จ.ปทุมธานี)', lat: 13.9635, lng: 100.5915, zoom: 18 },
+        rangsit_uni: { name: 'มหาวิทยาลัยรังสิต (เมืองเอก ปทุมธานี)', lat: 13.9649, lng: 100.5861, zoom: 18 },
+        thammasat: { name: 'มหาวิทยาลัยธรรมศาสตร์ ศูนย์รังสิต', lat: 14.0725, lng: 100.6062, zoom: 17 },
+        chula: { name: 'จุฬาลงกรณ์มหาวิทยาลัย กรุงเทพฯ', lat: 13.7384, lng: 100.5321, zoom: 17 }
+      };
+      const loc = presets[val];
+      if (!loc) return;
+      state.satellite.locationName = loc.name;
+      state.satellite.lat = loc.lat;
+      state.satellite.lng = loc.lng;
+      state.satellite.zoom = loc.zoom;
+      document.getElementById('svTitleText').textContent = loc.name.split('(')[0].trim();
+      fetchEsriSatelliteGrid();
+    }
+
+    function applyCustomCoordinates() {
+      const lat = parseFloat(document.getElementById('inputLat').value);
+      const lng = parseFloat(document.getElementById('inputLng').value);
+      const zoom = parseInt(document.getElementById('inputZoom').value, 10) || 18;
+      if (isNaN(lat) || isNaN(lng) || lat < -85 || lat > 85 || lng < -180 || lng > 180) {
+        showToast('กรุณากรอกพิกัดละติจูด/ลองจิจูดให้ถูกต้อง');
+        return;
+      }
+      state.satellite.lat = lat;
+      state.satellite.lng = lng;
+      state.satellite.zoom = zoom;
+      state.satellite.locationName = `พิกัด ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      document.getElementById('svTitleText').textContent = `พิกัด ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      document.getElementById('svSubtitleText').textContent = 'Google Street View & Esri Satellite';
+      fetchEsriSatelliteGrid();
+    }
+
+    function toggleEsriSatellite(checked) {
+      state.satellite.useEsriLive = checked;
+      const chk2D = document.getElementById('chkEsri2D');
+      if (chk2D) chk2D.checked = checked;
+      syncAll();
+    }
+
+    // =========================================================================
+    // 4. LEFT SIDEBAR RENDERER (5 TABS)
     // =========================================================================
     function switchCategory(cat) {
       state.currentCategory = cat;
@@ -698,6 +823,110 @@
     function renderLeftSidebar() {
       const body = document.getElementById('leftSidebarBody');
       const cat = state.currentCategory;
+
+      if (cat === 'satellite') {
+        const s = state.satellite;
+        body.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <!-- Section 1: Live Esri Global Satellite Imagery -->
+            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 space-y-2">
+              <div class="font-bold flex items-center justify-between">
+                <span class="flex items-center gap-1.5"><i data-lucide="globe" class="w-4 h-4 text-sky-600"></i> ภาพดาวเทียมจริงทั่วโลก (Esri)</span>
+                <input type="checkbox" ${s.useEsriLive ? 'checked' : ''} onchange="toggleEsriSatellite(this.checked)" class="accent-sky-600 w-4 h-4 cursor-pointer" />
+              </div>
+              <div class="text-[10.5px] text-sky-800 bg-white/80 px-2 py-1 rounded-lg border border-sky-100">
+                ${s.esriStatus}
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-sky-900 mb-0.5">เลือกสถานที่สำคัญทันที:</label>
+                <select onchange="jumpToPresetLocation(this.value)" class="w-full px-2 py-1.5 bg-white border border-sky-200 rounded-lg text-[11px] font-medium text-slate-800">
+                  <option value="st_joseph" ${s.lat === 13.9635 ? 'selected' : ''}>🏫 รร.เซนต์โยเซฟเมืองเอก (ปทุมธานี)</option>
+                  <option value="rangsit_uni">🎓 มหาวิทยาลัยรังสิต (เมืองเอก)</option>
+                  <option value="thammasat">🏛️ มหาวิทยาลัยธรรมศาสตร์ ศูนย์รังสิต</option>
+                  <option value="chula">🏢 จุฬาลงกรณ์มหาวิทยาลัย กรุงเทพฯ</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10px] text-sky-800">ละติจูด (Lat)</label>
+                  <input type="number" step="0.0001" id="inputLat" value="${s.lat}" class="w-full px-2 py-1 bg-white border border-sky-200 rounded-lg font-mono text-[11px]" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-sky-800">ลองจิจูด (Lng)</label>
+                  <input type="number" step="0.0001" id="inputLng" value="${s.lng}" class="w-full px-2 py-1 bg-white border border-sky-200 rounded-lg font-mono text-[11px]" />
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <select id="inputZoom" class="px-2 py-1.5 bg-white border border-sky-200 rounded-lg text-[11px] font-mono">
+                  <option value="17" ${s.zoom === 17 ? 'selected' : ''}>Zoom 17 (กว้าง)</option>
+                  <option value="18" ${s.zoom === 18 ? 'selected' : ''}>Zoom 18 (อาคาร)</option>
+                  <option value="19" ${s.zoom === 19 ? 'selected' : ''}>Zoom 19 (ใกล้สุด)</option>
+                </select>
+                <button onclick="applyCustomCoordinates()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold transition flex items-center justify-center gap-1">
+                  <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                  <span>ดึงภาพดาวเทียม</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Section 2: Custom Google Maps Screenshot Upload & 2-Point 30m Scale Calibration -->
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="image-plus" class="w-4 h-4 text-emerald-600"></i>
+                <span>อัปโหลดภาพแคป Google Maps + เทียบสเกล</span>
+              </div>
+
+              <label class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer transition shadow-2xs">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>อัปโหลดภาพ Google Maps (.png/.jpg)</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleSatelliteUpload(event)" />
+              </label>
+
+              <button onclick="startScaleCalibration()" ${!s.imgObj ? 'disabled' : ''} class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="ruler" class="w-4 h-4"></i>
+                <span>เทียบสเกล 30 ม. (คลิก 2 จุดบนแถบระยะ)</span>
+              </button>
+
+              <div>
+                <div class="flex justify-between text-slate-600 mb-0.5">
+                  <span>ความโปร่งใสพื้นดาวเทียม:</span>
+                  <span class="font-mono font-bold">${Math.round(s.opacity * 100)}%</span>
+                </div>
+                <input type="range" min="0.15" max="1" step="0.05" value="${s.opacity}" oninput="updateSatelliteField('opacity', parseFloat(this.value))" class="w-full accent-emerald-600" />
+              </div>
+
+              ${s.imgObj ? `
+                <div class="grid grid-cols-2 gap-1.5 pt-1">
+                  <div>
+                    <label class="block text-[10px] text-slate-500">ตำแหน่งภาพ X (ม.)</label>
+                    <input type="number" step="1" value="${Math.round(s.x)}" onchange="updateSatelliteField('x', parseFloat(this.value))" class="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-500">ตำแหน่งภาพ Y (ม.)</label>
+                    <input type="number" step="1" value="${Math.round(s.y)}" onchange="updateSatelliteField('y', parseFloat(this.value))" class="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-500">ความกว้างภาพ (ม.)</label>
+                    <input type="number" step="2" value="${Math.round(s.w)}" onchange="updateSatelliteField('w', parseFloat(this.value))" class="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-500">หมุนภาพ (องศา °)</label>
+                    <input type="number" step="5" value="${s.rotation}" onchange="updateSatelliteField('rotation', parseFloat(this.value))" class="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg font-mono" />
+                  </div>
+                </div>
+                <button onclick="clearSatelliteImage()" class="w-full py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-semibold transition">
+                  ลบรูปภาพที่อัปโหลด
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
 
       if (cat === 'perimeter') {
         const p = state.perimeter;
@@ -756,69 +985,6 @@
               <i data-lucide="wand-2" class="w-4 h-4"></i>
               <span>ปรับกำแพงให้ล้อมรอบวัตถุทั้งหมดพอดี</span>
             </button>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      if (cat === 'satellite') {
-        const s = state.satellite;
-        body.innerHTML = `
-          <div class="space-y-3 text-xs">
-            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-950">
-              <div class="font-bold flex items-center gap-1.5 mb-1">
-                <i data-lucide="satellite" class="w-4 h-4 text-sky-600"></i>
-                <span>ภาพถ่ายดาวเทียม Google Maps 1:1</span>
-              </div>
-              <p class="text-[11px] text-sky-800 leading-relaxed">อัปโหลดภาพแคปหน้าจอจาก Google Maps แล้วกดเทียบสเกล 30 ม. เพื่อวางผังทาบสถานที่จริง</p>
-            </div>
-
-            <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer transition shadow-xs">
-              <i data-lucide="upload" class="w-4 h-4 text-emerald-400"></i>
-              <span>อัปโหลดภาพแผนที่ดาวเทียม (.png/.jpg)</span>
-              <input type="file" accept="image/*" class="hidden" onchange="handleSatelliteUpload(event)" />
-            </label>
-
-            <button onclick="startScaleCalibration()" ${!s.imgObj ? 'disabled' : ''} class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold transition flex items-center justify-center gap-1.5">
-              <i data-lucide="ruler" class="w-4 h-4"></i>
-              <span>เทียบสเกล 30 ม. จากแถบวัดระยะแผนที่</span>
-            </button>
-
-            <div class="space-y-2 pt-2 border-t border-slate-200">
-              <div>
-                <div class="flex justify-between text-slate-600 mb-0.5">
-                  <span>ความโปร่งใสภาพดาวเทียม:</span>
-                  <span class="font-mono font-bold">${Math.round(s.opacity * 100)}%</span>
-                </div>
-                <input type="range" min="0.1" max="1" step="0.05" value="${s.opacity}" oninput="updateSatelliteField('opacity', parseFloat(this.value))" class="w-full accent-emerald-600" />
-              </div>
-
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-slate-500 mb-0.5">ตำแหน่งภาพ X (ม.)</label>
-                  <input type="number" step="1" value="${Math.round(s.x)}" onchange="updateSatelliteField('x', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
-                </div>
-                <div>
-                  <label class="block text-slate-500 mb-0.5">ตำแหน่งภาพ Y (ม.)</label>
-                  <input type="number" step="1" value="${Math.round(s.y)}" onchange="updateSatelliteField('y', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
-                </div>
-                <div>
-                  <label class="block text-slate-500 mb-0.5">ความกว้างภาพ (ม.)</label>
-                  <input type="number" step="2" value="${Math.round(s.w)}" onchange="updateSatelliteField('w', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
-                </div>
-                <div>
-                  <label class="block text-slate-500 mb-0.5">ความสูงภาพ (ม.)</label>
-                  <input type="number" step="2" value="${Math.round(s.h)}" onchange="updateSatelliteField('h', parseFloat(this.value))" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono" />
-                </div>
-              </div>
-
-              ${s.imgObj ? `
-                <button onclick="clearSatelliteImage()" class="w-full py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-semibold transition">
-                  ลบรูปภาพดาวเทียมที่อัปโหลด
-                </button>
-              ` : ''}
-            </div>
           </div>
         `;
         lucide.createIcons();
@@ -892,7 +1058,7 @@
     }
 
     // =========================================================================
-    // 4. GOOGLE MAPS SATELLITE UPLOAD & 30M SCALE CALIBRATION
+    // 5. CUSTOM SCREENSHOT UPLOAD & 2-POINT 30M SCALE CALIBRATION
     // =========================================================================
     let calibrationState = { active: false, step: 0, p1: null, p2: null };
 
@@ -906,13 +1072,13 @@
           state.satellite.imageDataUrl = ev.target.result;
           state.satellite.imgObj = img;
           const aspect = img.height / img.width;
-          state.satellite.w = 110;
-          state.satellite.h = Math.round(110 * aspect);
-          state.satellite.x = -10;
-          state.satellite.y = -10;
+          state.satellite.w = 120;
+          state.satellite.h = Math.round(120 * aspect);
+          state.satellite.x = -12;
+          state.satellite.y = -12;
           renderLeftSidebar();
           syncAll();
-          showToast('อัปโหลดภาพดาวเทียมสำเร็จ! กด "เทียบสเกล 30 ม." เพื่อตั้งมาตราส่วนจริง');
+          showToast('อัปโหลดภาพ Google Maps สำเร็จ! กด "เทียบสเกล 30 ม." เพื่อตั้งมาตราส่วนจริง');
         };
         img.src = ev.target.result;
       };
@@ -925,17 +1091,16 @@
       state.satellite.imgObj = null;
       renderLeftSidebar();
       syncAll();
-      showToast('ลบภาพดาวเทียมแล้ว');
+      showToast('ลบรูปภาพที่อัปโหลดแล้ว');
     }
 
     function updateSatelliteField(field, val) {
       if (isNaN(val)) return;
       state.satellite[field] = val;
-      syncAll();
-    }
-
-    function toggleContextMap(checked) {
-      state.satellite.showContext = checked;
+      if (field === 'w' && state.satellite.imgObj) {
+        const aspect = state.satellite.imgObj.height / state.satellite.imgObj.width;
+        state.satellite.h = Math.round(val * aspect * 10) / 10;
+      }
       syncAll();
     }
 
@@ -970,7 +1135,7 @@
           const scaleFactor = targetMeters / measuredMeters;
           state.satellite.w = Math.round(state.satellite.w * scaleFactor * 10) / 10;
           state.satellite.h = Math.round(state.satellite.h * scaleFactor * 10) / 10;
-          showToast(`ปรับสเกลภาพดาวเทียมตรง 30 เมตรจริงเรียบร้อย (ขยาย ${scaleFactor.toFixed(2)}x)`);
+          showToast(`ปรับสเกลภาพตรง 30 เมตรจริงเรียบร้อย (ขยาย ${scaleFactor.toFixed(2)}x)`);
         }
         cancelCalibration();
         if (state.currentCategory === 'satellite') renderLeftSidebar();
@@ -979,7 +1144,7 @@
     }
 
     // =========================================================================
-    // 5. PRECISION SNAP-TO-GRID & SMART EDGE ALIGNMENT ENGINE
+    // 6. PRECISION SNAP-TO-GRID & SMART EDGE ALIGNMENT ENGINE
     // =========================================================================
     const canvas = document.getElementById('cadCanvas');
     const ctx = canvas.getContext('2d');
@@ -1075,7 +1240,7 @@
     }
 
     // =========================================================================
-    // 6. 2D CAD INTERACTION & RENDERING
+    // 7. 2D CAD & SATELLITE RENDERING
     // =========================================================================
     function resizeCanvas2D() {
       const wrap = document.getElementById('view2DContainer');
@@ -1337,21 +1502,42 @@
     function draw2D(targetCtx = ctx, width = canvas.width, height = canvas.height, isExport = false) {
       if (!width || !height) return;
       const ppm = state.pixelsPerMeter;
+      const p = state.perimeter;
+      const siteCx = p.x + p.w / 2;
+      const siteCy = p.y + p.h / 2;
 
-      targetCtx.fillStyle = state.satellite.showContext ? '#273a2d' : '#f8fafc';
+      targetCtx.fillStyle = state.satellite.useEsriLive ? '#203022' : '#f8fafc';
       targetCtx.fillRect(0, 0, width, height);
 
-      if (state.satellite.showContext) drawSatelliteContext2D(targetCtx, ppm);
+      // 1. Render Live Esri World Imagery Tiles on 2D Canvas
+      if (state.satellite.useEsriLive && state.satellite.esriCanvas) {
+        const ew = state.satellite.esriWorldWidth;
+        targetCtx.save();
+        targetCtx.globalAlpha = state.satellite.opacity;
+        targetCtx.drawImage(
+          state.satellite.esriCanvas,
+          (siteCx - ew / 2) * ppm + state.panX,
+          (siteCy - ew / 2) * ppm + state.panY,
+          ew * ppm,
+          ew * ppm
+        );
+        targetCtx.restore();
+      }
 
+      // 2. Render Custom Scale-Calibrated Screenshot Overlay if Uploaded
       if (state.satellite.imgObj) {
         const s = state.satellite;
         targetCtx.save();
         targetCtx.globalAlpha = s.opacity;
-        targetCtx.drawImage(s.imgObj, s.x * ppm + state.panX, s.y * ppm + state.panY, s.w * ppm, s.h * ppm);
+        const icx = (s.x + s.w / 2) * ppm + state.panX;
+        const icy = (s.y + s.h / 2) * ppm + state.panY;
+        targetCtx.translate(icx, icy);
+        targetCtx.rotate((s.rotation * Math.PI) / 180);
+        targetCtx.drawImage(s.imgObj, (-s.w * ppm) / 2, (-s.h * ppm) / 2, s.w * ppm, s.h * ppm);
         targetCtx.restore();
       }
 
-      // CAD Grid
+      // 3. CAD Grid
       const startX = Math.floor(-state.panX / ppm);
       const endX = Math.ceil((width - state.panX) / ppm);
       const startY = Math.floor(-state.panY / ppm);
@@ -1362,13 +1548,13 @@
         const isMajor = gx % 5 === 0;
         if (!isMajor && ppm < 10) continue;
         targetCtx.beginPath(); targetCtx.moveTo(sx, 0); targetCtx.lineTo(sx, height);
-        targetCtx.strokeStyle = state.satellite.showContext
-          ? (isMajor ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.08)')
+        targetCtx.strokeStyle = state.satellite.useEsriLive
+          ? (isMajor ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.1)')
           : (isMajor ? '#cbd5e1' : '#e2e8f0');
         targetCtx.lineWidth = isMajor ? 1.1 : 0.6;
         targetCtx.stroke();
         if (isMajor && gx >= 0 && gx <= 160) {
-          targetCtx.fillStyle = state.satellite.showContext ? '#e2e8f0' : '#64748b';
+          targetCtx.fillStyle = state.satellite.useEsriLive ? '#f8fafc' : '#64748b';
           targetCtx.font = '600 10px Inter, sans-serif';
           targetCtx.fillText(`${gx}m`, sx + 3, 12);
         }
@@ -1379,13 +1565,13 @@
         const isMajor = gy % 5 === 0;
         if (!isMajor && ppm < 10) continue;
         targetCtx.beginPath(); targetCtx.moveTo(0, sy); targetCtx.lineTo(width, sy);
-        targetCtx.strokeStyle = state.satellite.showContext
-          ? (isMajor ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.08)')
+        targetCtx.strokeStyle = state.satellite.useEsriLive
+          ? (isMajor ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.1)')
           : (isMajor ? '#cbd5e1' : '#e2e8f0');
         targetCtx.lineWidth = isMajor ? 1.1 : 0.6;
         targetCtx.stroke();
         if (isMajor && gy > 0 && gy <= 160) {
-          targetCtx.fillStyle = state.satellite.showContext ? '#e2e8f0' : '#64748b';
+          targetCtx.fillStyle = state.satellite.useEsriLive ? '#f8fafc' : '#64748b';
           targetCtx.font = '600 10px Inter, sans-serif';
           targetCtx.fillText(`${gy}m`, 4, sy - 3);
         }
@@ -1420,21 +1606,6 @@
       }
     }
 
-    function drawSatelliteContext2D(c, ppm) {
-      const p = state.perimeter;
-      // Eastern Canal
-      c.fillStyle = '#164e63';
-      c.fillRect((p.x + p.w + 1.5) * ppm + state.panX, -500, 14 * ppm, 2500);
-      // North Road: Soi Ek Udon
-      const roadN_Y = (p.y - 12) * ppm + state.panY;
-      const roadN_H = 10 * ppm;
-      c.fillStyle = '#52525b';
-      c.fillRect(-500, roadN_Y, 2600, roadN_H);
-      c.fillStyle = '#ffffff';
-      c.font = `bold ${Math.max(11, ppm * 1.1)}px Prompt, sans-serif`;
-      c.fillText('ซอย เอกอุดร (หน้าโรงเรียนเซนต์โยเซฟเมืองเอก)', (p.x + 6) * ppm + state.panX, roadN_Y + roadN_H * 0.65);
-    }
-
     function drawPerimeter2D(c, ppm) {
       const p = state.perimeter;
       const px = p.x * ppm + state.panX;
@@ -1442,7 +1613,7 @@
       const pw = p.w * ppm;
       const ph = p.h * ppm;
 
-      c.fillStyle = p.groundMaterial === 'turf' ? '#4ade80' : (p.groundMaterial === 'concrete' ? '#cbd5e1' : '#475569');
+      c.fillStyle = state.satellite.useEsriLive ? 'rgba(71, 85, 105, 0.35)' : (p.groundMaterial === 'turf' ? '#4ade80' : '#475569');
       c.fillRect(px, py, pw, ph);
 
       if (p.sides.north === 'gate_front') {
@@ -1481,9 +1652,9 @@
       const hw = pw / 2, hh = ph / 2;
 
       if (item.category === 'buildings' && item.subType !== 'gym_dome') {
-        c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(-hw + 4, -hh + 5, pw, ph);
+        c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(-hw + 4, -hh + 5, pw, ph);
         c.fillStyle = item.roofColor || '#78716c'; c.fillRect(-hw, -hh, pw, ph);
-        c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.5;
+        c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1.5;
         c.beginPath();
         if (pw >= ph) {
           c.moveTo(-hw + ph * 0.35, 0); c.lineTo(hw - ph * 0.35, 0);
@@ -1512,7 +1683,7 @@
 
       if (item.subType !== 'tree' && pw > 24 && ph > 12) {
         c.fillStyle = '#ffffff';
-        c.shadowColor = 'rgba(0,0,0,0.8)'; c.shadowBlur = 3;
+        c.shadowColor = 'rgba(0,0,0,0.85)'; c.shadowBlur = 3;
         c.font = `600 ${Math.max(9, Math.min(11, ppm * 0.72))}px Prompt, sans-serif`;
         c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(item.label, 0, 0, pw - 4);
@@ -1538,12 +1709,11 @@
     }
 
     // =========================================================================
-    // 7. PROCEDURAL PBR TEXTURES & CUSTOM SIGNAGE FOR THREE.JS 3D
+    // 8. PROCEDURAL PBR TEXTURES & CUSTOM SIGNAGE FOR THREE.JS 3D
     // =========================================================================
     const PBR = {};
 
     function buildPBRTextures() {
-      // 1. Cream Rough Stucco Plaster
       const sc = document.createElement('canvas'); sc.width = 256; sc.height = 256;
       const sctx = sc.getContext('2d');
       sctx.fillStyle = '#f2e8d5'; sctx.fillRect(0, 0, 256, 256);
@@ -1555,7 +1725,6 @@
       PBR.plaster = new THREE.CanvasTexture(sc);
       PBR.plaster.wrapS = PBR.plaster.wrapT = THREE.RepeatWrapping;
 
-      // 2. Corrugated Grey-Brown Fiber Cement Roof Tiles
       const rc = document.createElement('canvas'); rc.width = 256; rc.height = 256;
       const rctx = rc.getContext('2d');
       rctx.fillStyle = '#78716c'; rctx.fillRect(0, 0, 256, 256);
@@ -1570,7 +1739,6 @@
       PBR.roofCorrugated.wrapS = PBR.roofCorrugated.wrapT = THREE.RepeatWrapping;
       PBR.roofCorrugated.repeat.set(8, 5);
 
-      // 3. Reddish-Brown Terracotta Hip Roof
       const r2 = document.createElement('canvas'); r2.width = 256; r2.height = 256;
       const r2c = r2.getContext('2d');
       r2c.fillStyle = '#8c4a32'; r2c.fillRect(0, 0, 256, 256);
@@ -1582,15 +1750,12 @@
       PBR.roofRed.wrapS = PBR.roofRed.wrapT = THREE.RepeatWrapping;
       PBR.roofRed.repeat.set(6, 4);
 
-      // 4. Classroom Windows with Colorful Children's Height-Chart Posters
       const wC = document.createElement('canvas'); wC.width = 512; wC.height = 160;
       const wc = wC.getContext('2d');
       wc.fillStyle = '#1e293b'; wc.fillRect(0, 0, 512, 160);
       for (let i = 0; i < 4; i++) {
         const wx = 12 + i * 124;
-        wc.fillStyle = '#38bdf8';
-        wc.fillRect(wx, 12, 110, 136);
-        // Colorful children's poster artwork inside window
+        wc.fillStyle = '#38bdf8'; wc.fillRect(wx, 12, 110, 136);
         wc.fillStyle = '#22c55e'; wc.fillRect(wx + 12, 35, 36, 108);
         wc.fillStyle = '#facc15'; wc.beginPath(); wc.arc(wx + 75, 55, 16, 0, Math.PI * 2); wc.fill();
         wc.fillStyle = '#f43f5e'; wc.fillRect(wx + 58, 82, 34, 58);
@@ -1598,7 +1763,6 @@
       PBR.windowColorful = new THREE.CanvasTexture(wC);
       PBR.windowColorful.wrapS = THREE.RepeatWrapping;
 
-      // 5. Artificial Green Turf Texture
       const gC = document.createElement('canvas'); gC.width = 256; gC.height = 256;
       const gc = gC.getContext('2d');
       gc.fillStyle = '#2f7a24'; gc.fillRect(0, 0, 256, 256);
@@ -1610,7 +1774,6 @@
       PBR.turf.wrapS = PBR.turf.wrapT = THREE.RepeatWrapping;
       PBR.turf.repeat.set(4, 4);
 
-      // 6. Rich Dark Soil Texture
       const soilC = document.createElement('canvas'); soilC.width = 256; soilC.height = 256;
       const slc = soilC.getContext('2d');
       slc.fillStyle = '#291d16'; slc.fillRect(0, 0, 256, 256);
@@ -1623,7 +1786,6 @@
       PBR.soil.wrapS = PBR.soil.wrapT = THREE.RepeatWrapping;
       PBR.soil.repeat.set(6, 2);
 
-      // 7. Yellow Illustrated Thai Vegetable Labels ("พริก", "มะเขือเทศ", "ถั่วฝักยาว")
       PBR.vegSigns = ['พริก', 'มะเขือเทศ', 'ถั่วฝักยาว'].map((txt, idx) => {
         const c = document.createElement('canvas'); c.width = 256; c.height = 160;
         const g = c.getContext('2d');
@@ -1632,14 +1794,12 @@
         g.strokeStyle = '#84cc16'; g.lineWidth = 8; g.stroke();
         g.fillStyle = '#1e293b'; g.font = 'bold 44px Prompt, sans-serif'; g.textAlign = 'center';
         g.fillText(txt, 128, 66);
-        // Cute veggie icon
         g.fillStyle = idx === 0 ? '#dc2626' : (idx === 1 ? '#ef4444' : '#16a34a');
         if (idx === 1) { g.beginPath(); g.arc(128, 112, 22, 0, Math.PI * 2); g.fill(); }
         else { g.fillRect(88, 102, 80, 16); }
         return new THREE.CanvasTexture(c);
       });
 
-      // 8. Red Sidewalk Tiles
       const tc = document.createElement('canvas'); tc.width = 256; tc.height = 256;
       const tctx = tc.getContext('2d');
       tctx.fillStyle = '#c2594b'; tctx.fillRect(0, 0, 256, 256);
@@ -1650,7 +1810,6 @@
       PBR.redTile.wrapS = PBR.redTile.wrapT = THREE.RepeatWrapping;
       PBR.redTile.repeat.set(10, 2);
 
-      // 9. Saint Joseph Mueang-Ake School Signboard
       const signC = document.createElement('canvas'); signC.width = 1024; signC.height = 384;
       const sg = signC.getContext('2d');
       sg.fillStyle = '#6b3e26'; sg.fillRect(0, 0, 1024, 384);
@@ -1665,7 +1824,6 @@
       sg.fillText('Saint Joseph Mueang Ake School', 255, 250);
       PBR.schoolSign = new THREE.CanvasTexture(signC);
 
-      // 10. Road Texture with White "เอกอุดร" Markings
       const roadC = document.createElement('canvas'); roadC.width = 512; roadC.height = 256;
       const rdc = roadC.getContext('2d');
       rdc.fillStyle = '#d6d3d1'; rdc.fillRect(0, 0, 512, 256);
@@ -1680,7 +1838,7 @@
     }
 
     // =========================================================================
-    // 8. THREE.JS 3D SCENE (CAMPUS + L-WING WALL FARM + PARKING + CANAL + GATE)
+    // 9. THREE.JS 3D SCENE (REAL-WORLD SATELLITE GROUND + CAMPUS + WALL FARM)
     // =========================================================================
     let scene3D, camera3D, renderer3D, controls3D, worldGroup3D, sunLight3D;
     let is3DReady = false;
@@ -1693,10 +1851,10 @@
 
       scene3D = new THREE.Scene();
       scene3D.background = new THREE.Color(0x93c5fd);
-      scene3D.fog = new THREE.FogExp2(0xbfdbfe, 0.002);
+      scene3D.fog = new THREE.FogExp2(0xbfdbfe, 0.0018);
 
-      camera3D = new THREE.PerspectiveCamera(48, w / h, 0.2, 800);
-      camera3D.position.set(22, 26, 98);
+      camera3D = new THREE.PerspectiveCamera(48, w / h, 0.2, 900);
+      camera3D.position.set(34, 96, 20);
 
       renderer3D = new THREE.WebGLRenderer({ antialias: true });
       renderer3D.setSize(w, h);
@@ -1713,7 +1871,7 @@
       controls3D.enableDamping = true;
       controls3D.dampingFactor = 0.06;
       controls3D.maxPolarAngle = Math.PI / 2 - 0.015;
-      controls3D.target.set(42, 4, 64);
+      controls3D.target.set(48, 0, 49);
 
       const hemi = new THREE.HemisphereLight(0xf0f9ff, 0x475569, 0.72);
       scene3D.add(hemi);
@@ -1723,7 +1881,7 @@
       sunLight3D.shadow.mapSize.width = 2048;
       sunLight3D.shadow.mapSize.height = 2048;
       sunLight3D.shadow.bias = -0.0005;
-      const d = 90;
+      const d = 110;
       sunLight3D.shadow.camera.left = -d;
       sunLight3D.shadow.camera.right = d;
       sunLight3D.shadow.camera.top = d;
@@ -1753,7 +1911,6 @@
       if (!is3DReady) return;
       state.activeCamPreset = preset;
 
-      // Update active button styling
       document.querySelectorAll('.cam-preset-btn').forEach(btn => {
         btn.classList.remove('bg-emerald-500', 'text-slate-950', 'font-semibold', 'shadow-xs');
         btn.classList.add('bg-slate-800', 'text-slate-200', 'font-medium');
@@ -1772,17 +1929,12 @@
       camera3D.updateProjectionMatrix();
 
       if (preset === 'satellite') {
-        // High angled Google Map 3D Bird's-Eye view
-        camera3D.position.set(cx - 12, 92, cz - 26);
+        camera3D.position.set(cx - 12, 98, cz - 28);
         controls3D.target.set(cx, 0, cz);
       } else if (preset === 'farm_drone') {
-        // Matches Image 3: Elevated Drone view looking down at L-shaped corner building,
-        // raised vegetable beds, green turf walkway, 3-tier flower racks, left parking lot, right canal!
         camera3D.position.set(22, 22, p.y + p.h + 15);
         controls3D.target.set(42, 4.5, p.y + p.h - 16);
       } else if (preset === 'farm_walk') {
-        // Matches Images 1 & 2: Eye-level view inside the green artificial turf garden corridor
-        // between the 3-tier flower rack on the left and raised vegetable beds on the right!
         camera3D.fov = 62;
         camera3D.updateProjectionMatrix();
         camera3D.position.set(40.2, 1.55, p.y + p.h - 2.5);
@@ -1843,25 +1995,33 @@
       const ox = mc.width / 2 - (p.x + p.w / 2) * scale;
       const oy = mc.height / 2 - (p.y + p.h / 2) * scale + 10;
 
-      // Soi Ek Udon North
-      mctx.fillStyle = '#94a3b8';
-      mctx.fillRect(0, oy + (p.y - 10) * scale, mc.width, 9 * scale);
-      // Canal East
-      mctx.fillStyle = '#0284c7';
-      mctx.fillRect(ox + (p.x + p.w + 1) * scale, 0, 12 * scale, mc.height);
-      // School Lot
-      mctx.fillStyle = '#fef3c7';
-      mctx.strokeStyle = '#d97706';
+      if (state.satellite.useEsriLive && state.satellite.esriCanvas) {
+        const ew = state.satellite.esriWorldWidth;
+        const siteCx = p.x + p.w / 2;
+        const siteCy = p.y + p.h / 2;
+        mctx.drawImage(
+          state.satellite.esriCanvas,
+          ox + (siteCx - ew / 2) * scale,
+          oy + (siteCy - ew / 2) * scale,
+          ew * scale,
+          ew * scale
+        );
+      } else {
+        mctx.fillStyle = '#94a3b8';
+        mctx.fillRect(0, oy + (p.y - 10) * scale, mc.width, 9 * scale);
+        mctx.fillStyle = '#0284c7';
+        mctx.fillRect(ox + (p.x + p.w + 1) * scale, 0, 12 * scale, mc.height);
+      }
+
+      mctx.strokeStyle = '#f59e0b';
       mctx.lineWidth = 1.5;
-      mctx.fillRect(ox + p.x * scale, oy + p.y * scale, p.w * scale, p.h * scale);
       mctx.strokeRect(ox + p.x * scale, oy + p.y * scale, p.w * scale, p.h * scale);
 
-      // Camera Cone & Pegman Marker
       const cx = ox + streetCam.x * scale;
       const cz = oy + streetCam.z * scale;
       const dirAngle = -streetCam.yaw - Math.PI / 2;
 
-      mctx.fillStyle = 'rgba(245, 158, 11, 0.38)';
+      mctx.fillStyle = 'rgba(245, 158, 11, 0.42)';
       mctx.beginPath(); mctx.moveTo(cx, cz); mctx.arc(cx, cz, 24, dirAngle - 0.5, dirAngle + 0.5); mctx.closePath(); mctx.fill();
 
       mctx.fillStyle = '#ea580c';
@@ -1874,77 +2034,97 @@
       while (worldGroup3D.children.length > 0) worldGroup3D.remove(worldGroup3D.children[0]);
 
       const p = state.perimeter;
+      const siteCx = p.x + p.w / 2;
+      const siteCz = p.y + p.h / 2;
 
-      // 1. Surrounding Google Map Context (Soi Ek Udon, Canal, Trees)
-      if (state.satellite.showContext) {
-        const earth = new THREE.Mesh(
-          new THREE.PlaneGeometry(420, 420),
-          new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.92 })
+      // 1. Base Earth Plane + Live Esri World Imagery Satellite Texture Plane
+      const earth = new THREE.Mesh(
+        new THREE.PlaneGeometry(520, 520),
+        new THREE.MeshStandardMaterial({ color: 0x263829, roughness: 0.94 })
+      );
+      earth.rotation.x = -Math.PI / 2;
+      earth.position.set(siteCx, -0.05, siteCz);
+      earth.receiveShadow = true;
+      worldGroup3D.add(earth);
+
+      if (state.satellite.useEsriLive && state.satellite.esriTexture) {
+        const ew = state.satellite.esriWorldWidth;
+        const satPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(ew, ew),
+          new THREE.MeshStandardMaterial({
+            map: state.satellite.esriTexture,
+            roughness: 0.88,
+            transparent: state.satellite.opacity < 1,
+            opacity: state.satellite.opacity
+          })
         );
-        earth.rotation.x = -Math.PI / 2;
-        earth.position.set(p.x + p.w / 2, -0.05, p.y + p.h / 2);
-        earth.receiveShadow = true;
-        worldGroup3D.add(earth);
-
-        // Soi Ek Udon North Road
-        const roadN = new THREE.Mesh(
-          new THREE.BoxGeometry(240, 0.06, 10),
-          new THREE.MeshStandardMaterial({ map: PBR.roadEkUdon, roughness: 0.85 })
-        );
-        roadN.position.set(p.x + p.w / 2, 0.01, p.y - 7);
-        roadN.receiveShadow = true;
-        worldGroup3D.add(roadN);
-
-        // Eastern Water Canal (คลองระบายน้ำด้านขวาของสวนเกษตร)
-        const canal = new THREE.Mesh(
-          new THREE.BoxGeometry(16, 0.25, 240),
-          new THREE.MeshStandardMaterial({ color: 0x115e59, roughness: 0.18, metalness: 0.45 })
-        );
-        canal.position.set(p.x + p.w + 9, -0.06, p.y + p.h / 2);
-        worldGroup3D.add(canal);
-
-        // Lush Trees along Opposite Canal Bank
-        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21 });
-        const leafMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.8 });
-        for (let tz = p.y; tz <= p.y + p.h + 15; tz += 9) {
-          const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 3.2, 6), trunkMat);
-          tr.position.set(p.x + p.w + 18.5, 1.6, tz);
-          const cr = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2, 1), leafMat);
-          cr.position.set(p.x + p.w + 18.5, 4.5, tz);
-          worldGroup3D.add(tr, cr);
-        }
+        satPlane.rotation.x = -Math.PI / 2;
+        satPlane.position.set(siteCx, -0.01, siteCz);
+        satPlane.receiveShadow = true;
+        worldGroup3D.add(satPlane);
       }
+
+      // Custom Uploaded Google Maps Screenshot Plane
+      if (state.satellite.imgObj) {
+        const customTex = new THREE.CanvasTexture(state.satellite.imgObj);
+        customTex.encoding = THREE.sRGBEncoding;
+        const cPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(state.satellite.w, state.satellite.h),
+          new THREE.MeshStandardMaterial({
+            map: customTex,
+            roughness: 0.85,
+            transparent: true,
+            opacity: state.satellite.opacity
+          })
+        );
+        cPlane.rotation.x = -Math.PI / 2;
+        cPlane.rotation.z = -(state.satellite.rotation * Math.PI) / 180;
+        cPlane.position.set(state.satellite.x + state.satellite.w / 2, 0.01, state.satellite.y + state.satellite.h / 2);
+        cPlane.receiveShadow = true;
+        worldGroup3D.add(cPlane);
+      }
+
+      // Soi Ek Udon North Road & Eastern Canal for 3D Context
+      const roadN = new THREE.Mesh(
+        new THREE.BoxGeometry(160, 0.05, 9),
+        new THREE.MeshStandardMaterial({ map: PBR.roadEkUdon, roughness: 0.85 })
+      );
+      roadN.position.set(siteCx, 0.02, p.y - 6.8);
+      roadN.receiveShadow = true;
+      worldGroup3D.add(roadN);
+
+      const canal = new THREE.Mesh(
+        new THREE.BoxGeometry(15, 0.22, 160),
+        new THREE.MeshStandardMaterial({ color: 0x115e59, roughness: 0.18, metalness: 0.45 })
+      );
+      canal.position.set(p.x + p.w + 8.5, -0.02, siteCz);
+      worldGroup3D.add(canal);
 
       // 2. Closed 4-Sided Perimeter Ground Slab & Walls
       if (p.enabled) {
-        const cx = p.x + p.w / 2;
-        const cz = p.y + p.h / 2;
         const gMat = p.groundMaterial === 'turf'
           ? new THREE.MeshStandardMaterial({ map: PBR.turf, roughness: 0.88 })
-          : new THREE.MeshStandardMaterial({ color: p.groundMaterial === 'concrete' ? 0xcbd5e1 : 0x475569, roughness: 0.88 });
+          : new THREE.MeshStandardMaterial({ color: p.groundMaterial === 'concrete' ? 0xcbd5e1 : 0x475569, roughness: 0.88, transparent: state.satellite.useEsriLive, opacity: state.satellite.useEsriLive ? 0.65 : 1 });
         const slab = new THREE.Mesh(new THREE.BoxGeometry(p.w, 0.08, p.h), gMat);
-        slab.position.set(cx, 0.04, cz);
+        slab.position.set(siteCx, 0.04, siteCz);
         slab.receiveShadow = true;
         worldGroup3D.add(slab);
 
-        // Red Tile Sidewalk along North Front
         if (p.sides.north === 'gate_front') {
           const sw = new THREE.Mesh(
             new THREE.BoxGeometry(p.w + 2, 0.16, 2.4),
             new THREE.MeshStandardMaterial({ map: PBR.redTile, roughness: 0.75 })
           );
-          sw.position.set(cx, 0.08, p.y - 1.2);
+          sw.position.set(siteCx, 0.08, p.y - 1.2);
           sw.receiveShadow = true;
           worldGroup3D.add(sw);
         }
 
-        // 4 Connected Perimeter Walls
-        buildPerimeterEdge3D(cx, p.y, p.w, 0, p.sides.north);
-        buildPerimeterEdge3D(p.x + p.w, cz, p.h, Math.PI / 2, p.sides.east);
-        buildPerimeterEdge3D(cx, p.y + p.h, p.w, Math.PI, p.sides.south);
-        buildPerimeterEdge3D(p.x, cz, p.h, -Math.PI / 2, p.sides.west);
+        buildPerimeterEdge3D(siteCx, p.y, p.w, 0, p.sides.north);
+        buildPerimeterEdge3D(p.x + p.w, siteCz, p.h, Math.PI / 2, p.sides.east);
+        buildPerimeterEdge3D(siteCx, p.y + p.h, p.w, Math.PI, p.sides.south);
+        buildPerimeterEdge3D(p.x, siteCz, p.h, -Math.PI / 2, p.sides.west);
 
-        // 4 Corner Pillars
         const pillarMat = new THREE.MeshStandardMaterial({ map: PBR.plaster, roughness: 0.85 });
         [[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h]].forEach(([vx, vz]) => {
           const col = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.75, 0.75), pillarMat);
@@ -1986,7 +2166,6 @@
       worldGroup3D.add(grp);
     }
 
-    // Saint Joseph Mueang-Ake Main Entrance Gatehouse (Matches Image 4)
     function buildStJosephGate3D(totalW) {
       const g = new THREE.Group();
       const plasterMat = new THREE.MeshStandardMaterial({ map: PBR.plaster, roughness: 0.8 });
@@ -2014,7 +2193,6 @@
       cage.position.set(pavX, pavH + 1.3, 0);
       g.add(slab, trim, cage);
 
-      // Curved Sign Wall ("โรงเรียนเซนต์โยเซฟเมืองเอก")
       const signW = Math.min(9.5, totalW * 0.45);
       const signH = 2.9;
       const signX = pavX + pavW / 2 + signW / 2;
@@ -2029,7 +2207,17 @@
       archCap.position.set(signX, signH, 0);
       g.add(signWall, archCap);
 
-      // Black Wrought-Iron Sliding Gate with Gold Tips
+      // National & Blue School Flags above the Sign Wall
+      const flagColors = [0xdc2626, 0x2563eb, 0xdc2626, 0x38bdf8, 0xdc2626];
+      flagColors.forEach((fc, fIdx) => {
+        const fx = signX + signW / 2 + 1.2 + fIdx * 1.1;
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 6), ironMat);
+        pole.position.set(fx, 3.2, 0);
+        const flag = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.48, 0.03), new THREE.MeshStandardMaterial({ color: fc }));
+        flag.position.set(fx + 0.35, 3.9, 0);
+        g.add(pole, flag);
+      });
+
       const gateW = Math.min(8.5, totalW * 0.42);
       const gateX = pavX - pavW / 2 - gateW / 2;
       const gateH = 2.3;
@@ -2049,7 +2237,6 @@
         g.add(bar, tip);
       }
 
-      // Orange Traffic Cones
       const coneMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 });
       [-1.8, -0.4, 2.8].forEach(cxCone => {
         const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.72, 12), coneMat);
@@ -2068,22 +2255,18 @@
       group.position.set(cx, 0, cz);
       group.rotation.y = -(item.rotation * Math.PI) / 180;
 
-      // 1. Raised Wooden Vegetable Planter Bed (Matches Images 1, 2, 3)
       if (item.subType === 'veg_bed') {
         const woodMat = new THREE.MeshStandardMaterial({ color: 0xb47b44, roughness: 0.85 });
         const soilMat = new THREE.MeshStandardMaterial({ map: PBR.soil, roughness: 0.95 });
         const bh = 0.42;
 
-        // Wooden Plank Box + Soil Fill
         const box = new THREE.Mesh(new THREE.BoxGeometry(item.w, bh, item.h), woodMat);
         box.position.y = bh / 2 + 0.05;
-        box.castShadow = true;
-        box.receiveShadow = true;
+        box.castShadow = true; box.receiveShadow = true;
         const soil = new THREE.Mesh(new THREE.BoxGeometry(item.w - 0.14, 0.05, item.h - 0.14), soilMat);
         soil.position.y = bh + 0.04;
         group.add(box, soil);
 
-        // Lush Vegetable Crops + Bamboo Tripod Stakes + Yellow Illustrated Thai Labels
         const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 });
         const bambooMat = new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.7 });
         const pepperMat = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
@@ -2092,30 +2275,20 @@
         const count = Math.max(1, Math.floor(item.w / step));
         for (let i = 0; i < count; i++) {
           const px = -item.w / 2 + 0.9 + i * step;
-
-          // Bushy Vegetable Plant
           const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 1), leafMat);
-          bush.position.set(px, bh + 0.45, 0);
-          bush.castShadow = true;
-          group.add(bush);
-
-          // Red Chili / Tomato Fruits
+          bush.position.set(px, bh + 0.45, 0); bush.castShadow = true;
           const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 6), pepperMat);
           fruit.position.set(px + 0.18, bh + 0.55, 0.22);
-          group.add(fruit);
+          group.add(bush, fruit);
 
-          // Bamboo Stakes every 2 plants
           if (i % 2 === 0) {
             const pole1 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 1.85, 6), bambooMat);
-            pole1.position.set(px - 0.15, bh + 0.9, 0);
-            pole1.rotation.z = -0.08;
+            pole1.position.set(px - 0.15, bh + 0.9, 0); pole1.rotation.z = -0.08;
             const pole2 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 1.85, 6), bambooMat);
-            pole2.position.set(px + 0.15, bh + 0.9, 0);
-            pole2.rotation.z = 0.08;
+            pole2.position.set(px + 0.15, bh + 0.9, 0); pole2.rotation.z = 0.08;
             group.add(pole1, pole2);
           }
 
-          // Bright Yellow Thai Plant Sign ("พริก", "มะเขือเทศ", "ถั่วฝักยาว")
           const signTex = PBR.vegSigns[i % PBR.vegSigns.length];
           const stake = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.55, 0.04), woodMat);
           stake.position.set(px, bh + 0.25, item.h / 2 - 0.18);
@@ -2129,14 +2302,12 @@
         return group;
       }
 
-      // 2. 3-Tier Wooden Flower Pot Rack against Perimeter Wall (Matches Images 1, 2, 3)
       if (item.subType === 'pot_rack') {
         const woodMat = new THREE.MeshStandardMaterial({ color: 0xc28549, roughness: 0.85 });
         const potMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.7 });
         const greenMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
         const flowerColors = [0xf43f5e, 0xa855f7, 0xfacc15, 0xffffff, 0xfb7185];
 
-        // 3 Stepped Wooden Shelves
         const tiers = [
           { y: 0.25, z: 0.28, wDepth: 0.34 },
           { y: 0.65, z: 0.0,  wDepth: 0.34 },
@@ -2146,34 +2317,27 @@
         tiers.forEach((tier, tIdx) => {
           const plank = new THREE.Mesh(new THREE.BoxGeometry(item.w, 0.06, tier.wDepth), woodMat);
           plank.position.set(0, tier.y, tier.z);
-          plank.castShadow = true;
-          plank.receiveShadow = true;
+          plank.castShadow = true; plank.receiveShadow = true;
           group.add(plank);
 
-          // Terracotta Pots & Colorful Flowers along each shelf
           const potStep = 0.58;
           const potCount = Math.floor(item.w / potStep);
           for (let p = 0; p < potCount; p++) {
             const px = -item.w / 2 + 0.32 + p * potStep;
             const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 10), potMat);
-            pot.position.set(px, tier.y + 0.14, tier.z);
-            pot.castShadow = true;
+            pot.position.set(px, tier.y + 0.14, tier.z); pot.castShadow = true;
 
             const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), greenMat);
             foliage.position.set(px, tier.y + 0.32, tier.z);
 
             const fColor = flowerColors[(p + tIdx) % flowerColors.length];
-            const bloom = new THREE.Mesh(
-              new THREE.SphereGeometry(0.11, 6, 6),
-              new THREE.MeshStandardMaterial({ color: fColor })
-            );
+            const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), new THREE.MeshStandardMaterial({ color: fColor }));
             bloom.position.set(px + 0.06, tier.y + 0.42, tier.z + 0.05);
 
             group.add(pot, foliage, bloom);
           }
         });
 
-        // Vertical Support Legs
         for (let lx = -item.w / 2 + 0.3; lx <= item.w / 2; lx += 2.5) {
           const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.1, item.h * 0.85), woodMat);
           leg.position.set(lx, 0.55, 0);
@@ -2182,53 +2346,28 @@
         return group;
       }
 
-      // 3. Green Shade-Net Nursery at End of Walkway (Matches Images 1, 2, 3)
       if (item.subType === 'nursery') {
-        const netMat = new THREE.MeshStandardMaterial({
-          color: 0x15803d,
-          transparent: true,
-          opacity: 0.78,
-          roughness: 0.6,
-          side: THREE.DoubleSide
-        });
-        const frameMat = new THREE.MeshStandardMaterial({ color: 0x052e16 });
+        const netMat = new THREE.MeshStandardMaterial({ color: 0x15803d, transparent: true, opacity: 0.78, roughness: 0.6, side: THREE.DoubleSide });
         const box = new THREE.Mesh(new THREE.BoxGeometry(item.w, item.zHeight, item.h), netMat);
-        box.position.y = item.zHeight / 2 + 0.05;
-        box.castShadow = true;
+        box.position.y = item.zHeight / 2 + 0.05; box.castShadow = true;
         const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(item.w, item.zHeight, item.h)), new THREE.LineBasicMaterial({ color: 0x064e3b }));
         edges.position.copy(box.position);
         group.add(box, edges);
         return group;
       }
 
-      // 4. Artificial Turf Walkway with Round Concrete Manhole Cover (Matches Images 1, 2, 3)
       if (item.subType === 'turf') {
-        const turfMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(item.w, 0.06, item.h),
-          new THREE.MeshStandardMaterial({ map: PBR.turf, roughness: 0.9 })
-        );
-        turfMesh.position.y = 0.09;
-        turfMesh.receiveShadow = true;
-        group.add(turfMesh);
-
-        // Round Concrete Manhole Cover
-        const cover = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.32, 0.32, 0.08, 18),
-          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 })
-        );
+        const turfMesh = new THREE.Mesh(new THREE.BoxGeometry(item.w, 0.06, item.h), new THREE.MeshStandardMaterial({ map: PBR.turf, roughness: 0.9 }));
+        turfMesh.position.y = 0.09; turfMesh.receiveShadow = true;
+        const cover = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 18), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 }));
         cover.position.set(0, 0.1, 0);
-        group.add(cover);
+        group.add(turfMesh, cover);
         return group;
       }
 
-      // 5. Concrete Parking Lot with White Diagonal Parking Lines & Parked Cars (Matches Image 3 Left)
       if (item.subType === 'parking') {
-        const slab = new THREE.Mesh(
-          new THREE.BoxGeometry(item.w, 0.07, item.h),
-          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 })
-        );
-        slab.position.y = 0.09;
-        slab.receiveShadow = true;
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(item.w, 0.07, item.h), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 }));
+        slab.position.y = 0.09; slab.receiveShadow = true;
         group.add(slab);
 
         const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -2242,7 +2381,6 @@
           line.rotation.y = 0.28;
           group.add(line);
 
-          // Park 3D Cars in a couple of slots like Image 3
           if (s === 1 || s === 2) {
             const car = buildCar3D(carColors[s % carColors.length]);
             car.position.set(-item.w / 2 + 2.7, 0.13, sz + 1.3);
@@ -2253,7 +2391,6 @@
         return group;
       }
 
-      // 6. 2-Story Textured Cream School Building with Colorful Windows & Electrical Boxes (Matches Images 1, 2, 3)
       if (item.category === 'buildings' && item.subType !== 'gym_dome') {
         const totalH = item.zHeight || 8.8;
         const roofH = Math.min(2.6, totalH * 0.26);
@@ -2261,12 +2398,9 @@
 
         const wallMat = new THREE.MeshStandardMaterial({ map: PBR.plaster, color: new THREE.Color(item.color), roughness: 0.88 });
         const wallBox = new THREE.Mesh(new THREE.BoxGeometry(item.w, wallH, item.h), wallMat);
-        wallBox.position.y = wallH / 2;
-        wallBox.castShadow = true;
-        wallBox.receiveShadow = true;
+        wallBox.position.y = wallH / 2; wallBox.castShadow = true; wallBox.receiveShadow = true;
         group.add(wallBox);
 
-        // Windows with Colorful Children's Height-Chart Posters
         const floors = item.floors || 2;
         const winMat = new THREE.MeshStandardMaterial({ map: PBR.windowColorful, roughness: 0.2, metalness: 0.35 });
         for (let f = 0; f < floors; f++) {
@@ -2279,7 +2413,6 @@
           group.add(fbWin, lrWin);
         }
 
-        // White PVC Conduit Pipe & Electrical Junction Boxes on Building Corner
         const pvcMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
         const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, wallH * 0.85, 6), pvcMat);
         pipe.position.set(item.w / 2 + 0.05, wallH * 0.45, item.h / 2 - 0.4);
@@ -2287,7 +2420,6 @@
         eBox.position.set(item.w / 2 + 0.08, 2.3, item.h / 2 - 0.55);
         group.add(pipe, eBox);
 
-        // Corrugated Hip Roof with Overhanging Eaves
         const roofTex = item.floors >= 4 ? PBR.roofRed : PBR.roofCorrugated;
         const roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.7 });
         const roofCone = new THREE.Mesh(new THREE.ConeGeometry(0.72, roofH, 4), roofMat);
@@ -2412,13 +2544,13 @@
           birdHUD.classList.remove('hidden');
           streetHUD.classList.add('hidden');
           miniBox.classList.add('hidden');
-          setCameraPreset3D(state.activeCamPreset || 'farm_drone');
+          setCameraPreset3D(state.activeCamPreset || 'satellite');
         }
       }
     }
 
     // =========================================================================
-    // 9. PRESETS (SAINT JOSEPH MUEANG-AKE + L-WING WALL FARM)
+    // 10. PRESETS (SAINT JOSEPH MUEANG-AKE + L-WING WALL FARM)
     // =========================================================================
     function handlePresetChange(val) {
       if (!val) return;
@@ -2441,11 +2573,6 @@
 
     function loadPresetLayout(key) {
       if (key === 'st_joseph_full') {
-        // Complete Campus combining:
-        // North: Soi Ek Udon + Saint Joseph Mueang-Ake Gatehouse
-        // East: Canal + Eastern Wing Wall Farm
-        // South-East: L-Shaped 2-Story School Building Corner + Raised Veg Beds + Turf Walkway + 3-Tier Flower Racks
-        // West: Concrete Parking Lot with Diagonal White Lines & Parked Cars
         state.perimeter = {
           enabled: true,
           x: 24,
@@ -2462,36 +2589,26 @@
         };
 
         state.items = [
-          // Left Side Outside Garden Wall: Concrete Parking Lot with Diagonal Lines & Parked Cars
           { id: 'sj_park_left', type: 'parking_bay', category: 'garden', subType: 'parking', label: 'ลานจอดรถคอนกรีตตีเส้นขาว', x: 10, y: 44, w: 13, h: 36, zHeight: 0.06, rotation: 0, color: '#cbd5e1', slots: 7 },
-
-          // Main 4-Story Hip-Roof School Wing (North-East)
           { id: 'sj_main_4f', type: 'school_4f_main', category: 'buildings', subType: 'school_hip', label: 'อาคารเรียนหลัก 4 ชั้น (หลังคาปั้นหยา)', x: 38, y: 24, w: 30, h: 12, zHeight: 14.5, rotation: 0, color: '#f5efe6', roofColor: '#8c4a32', floors: 4 },
-
-          // L-Shaped 2-Story Academic Building Corner (Matching Images 1, 2, 3)
           { id: 'sj_wing_east', type: 'school_2f_wing', category: 'buildings', subType: 'school_hip', label: 'อาคารเรียน 2 ชั้น (ปีกขวา)', x: 52, y: 42, w: 12, h: 24, zHeight: 8.8, rotation: 0, color: '#f3ead8', roofColor: '#78716c', floors: 2 },
           { id: 'sj_wing_south', type: 'school_2f_wing', category: 'buildings', subType: 'school_hip', label: 'อาคารเรียน 2 ชั้น (ปีกหน้า)', x: 32, y: 54, w: 20, h: 12, zHeight: 8.8, rotation: 0, color: '#f3ead8', roofColor: '#78716c', floors: 2 },
 
-          // Artificial Green Turf Walkway Wrapping Both Sides of L-Corner
           { id: 'wf_turf_west', type: 'artificial_turf', category: 'garden', subType: 'turf', label: 'ทางเดินหญ้าเทียมฝั่งลานจอดรถ', x: 25, y: 44, w: 6, h: 35, zHeight: 0.04, rotation: 0, color: '#22c55e' },
           { id: 'wf_turf_south', type: 'artificial_turf', category: 'garden', subType: 'turf', label: 'ทางเดินหญ้าเทียมฝั่งคลอง', x: 31, y: 73, w: 39, h: 6, zHeight: 0.04, rotation: 0, color: '#22c55e' },
           { id: 'wf_turf_east', type: 'artificial_turf', category: 'garden', subType: 'turf', label: 'ทางเดินหญ้าเทียมริมคลอง', x: 65, y: 44, w: 5, h: 29, zHeight: 0.04, rotation: 0, color: '#22c55e' },
 
-          // Raised Wooden Vegetable Planter Beds Hugging Both Outer Walls of the L-Corner
           { id: 'wf_veg_west', type: 'veg_bed', category: 'garden', subType: 'veg_bed', label: 'แปลงผักยกสูงริมผนัง (พริก/มะเขือเทศ)', x: 30.6, y: 46, w: 1.4, h: 21.5, zHeight: 0.45, rotation: 0, color: '#78350f' },
           { id: 'wf_veg_south', type: 'veg_bed', category: 'garden', subType: 'veg_bed', label: 'แปลงผักยกสูงมุมตึก (ถั่วฝักยาว)', x: 32, y: 66.1, w: 33.4, h: 1.4, zHeight: 0.45, rotation: 0, color: '#78350f' },
           { id: 'wf_veg_east', type: 'veg_bed', category: 'garden', subType: 'veg_bed', label: 'แปลงผักยกสูงปีกขวา', x: 64.1, y: 44, w: 1.4, h: 22.1, zHeight: 0.45, rotation: 0, color: '#78350f' },
 
-          // 3-Tier Wooden Flower Pot Racks Against Perimeter Walls
           { id: 'wf_rack_west', type: 'pot_rack_3tier', category: 'garden', subType: 'pot_rack', label: 'ชั้นวางกระถางต้นไม้ 3 ชั้น (ฝั่งซ้าย)', x: 24.6, y: 47, w: 1.2, h: 31, zHeight: 1.5, rotation: 0, color: '#b45309' },
           { id: 'wf_rack_south', type: 'pot_rack_3tier', category: 'garden', subType: 'pot_rack', label: 'ชั้นวางกระถางต้นไม้ 3 ชั้น (ฝั่งใต้)', x: 26, y: 80.2, w: 44, h: 1.2, zHeight: 1.5, rotation: 0, color: '#b45309' },
           { id: 'wf_rack_east', type: 'pot_rack_3tier', category: 'garden', subType: 'pot_rack', label: 'ชั้นวางกระถางต้นไม้ 3 ชั้น (ฝั่งคลอง)', x: 70.2, y: 47, w: 1.2, h: 33, zHeight: 1.5, rotation: 0, color: '#b45309' },
 
-          // Green Shade-Net Nurseries at Both Ends of the Walkway
           { id: 'wf_nursery_1', type: 'green_nursery', category: 'garden', subType: 'nursery', label: 'เรือนเพาะชำตาข่ายเขียว (ซ้าย)', x: 25.5, y: 43.5, w: 2.5, h: 2.5, zHeight: 2.2, rotation: 0, color: '#16a34a' },
           { id: 'wf_nursery_2', type: 'green_nursery', category: 'garden', subType: 'nursery', label: 'เรือนเพาะชำตาข่ายเขียว (ขวา)', x: 67.2, y: 43.5, w: 2.5, h: 2.5, zHeight: 2.2, rotation: 0, color: '#16a34a' },
 
-          // Shade Trees
           { id: 'sj_tree1', type: 'tree_shade', category: 'garden', subType: 'tree', label: 'ต้นไม้ใหญ่หน้าอาคาร', x: 27, y: 22, w: 5, h: 5, zHeight: 9.0, rotation: 0, color: '#15803d' },
           { id: 'sj_tree2', type: 'tree_shade', category: 'garden', subType: 'tree', label: 'ต้นไม้ใหญ่ข้างสนาม', x: 27, y: 34, w: 5, h: 5, zHeight: 9.5, rotation: 0, color: '#166534' }
         ];
@@ -2525,7 +2642,7 @@
     }
 
     // =========================================================================
-    // 10. INSPECTOR, CLEAN 90° ROTATE, BOQ & SAVE/LOAD/EXPORT
+    // 11. INSPECTOR, CLEAN 90° ROTATE, BOQ & SAVE/LOAD/EXPORT
     // =========================================================================
     function syncAll() {
       syncInspector();
@@ -2641,11 +2758,17 @@
     }
 
     function saveProjectJSON() {
-      const payload = { app: 'School Site Planner & Landscape CAD v4.0', savedAt: new Date().toISOString(), perimeter: state.perimeter, items: state.items };
+      const payload = {
+        app: 'All-in-One School Site & Landscape Planner v5.0',
+        savedAt: new Date().toISOString(),
+        coordinates: { lat: state.satellite.lat, lng: state.satellite.lng, zoom: state.satellite.zoom },
+        perimeter: state.perimeter,
+        items: state.items
+      };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `st-joseph-site-cad-v4-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      a.href = url; a.download = `st-joseph-site-cad-v5-${new Date().toISOString().slice(0, 10)}.json`; a.click();
       URL.revokeObjectURL(url);
       showToast('บันทึกโปรเจกต์ (.json) เรียบร้อย');
     }
@@ -2660,6 +2783,12 @@
           if (Array.isArray(parsed.items)) {
             state.items = parsed.items;
             if (parsed.perimeter) state.perimeter = parsed.perimeter;
+            if (parsed.coordinates) {
+              state.satellite.lat = parsed.coordinates.lat;
+              state.satellite.lng = parsed.coordinates.lng;
+              state.satellite.zoom = parsed.coordinates.zoom || 18;
+              fetchEsriSatelliteGrid();
+            }
             state.selectedId = null;
             pushHistory(); resetCamera2D(); syncAll();
             showToast('โหลดไฟล์โปรเจกต์สำเร็จ');
@@ -2680,12 +2809,12 @@
       const y0 = out.height - 90;
       oCtx.fillStyle = '#0f172a'; oCtx.fillRect(0, y0, out.width, 90);
       oCtx.fillStyle = '#10b981'; oCtx.font = 'bold 17px Prompt, sans-serif';
-      oCtx.fillText('SCHOOL SITE PLANNER & LANDSCAPE CAD v4.0 — รร.เซนต์โยเซฟเมืองเอก & สวนเกษตรริมรั้ว', 24, y0 + 34);
+      oCtx.fillText('ALL-IN-ONE SCHOOL SITE & LANDSCAPE PLANNER v5.0 — Esri Real-World Satellite Edition', 24, y0 + 34);
       oCtx.fillStyle = '#e2e8f0'; oCtx.font = '13px Prompt, sans-serif';
-      oCtx.fillText(`มาตราส่วน 1 ช่องกริด = 1 เมตร  |  ขอบเขตที่ดิน: ${state.perimeter.w}ม. × ${state.perimeter.h}ม.  |  งบประมาณรวม: ${document.getElementById('boqTotalCost').textContent}`, 24, y0 + 64);
+      oCtx.fillText(`พิกัด: ${state.satellite.lat.toFixed(5)}, ${state.satellite.lng.toFixed(5)}  |  ขอบเขต: ${state.perimeter.w}ม. × ${state.perimeter.h}ม.  |  งบประมาณรวม: ${document.getElementById('boqTotalCost').textContent}`, 24, y0 + 64);
 
       const a = document.createElement('a');
-      a.download = `site-plan-v4-${Date.now()}.png`;
+      a.download = `site-plan-v5-${Date.now()}.png`;
       a.href = out.toDataURL('image/png');
       a.click();
       showToast('ส่งออกภาพแปลน (.png) เรียบร้อย');
@@ -2728,14 +2857,15 @@
     });
 
     // =========================================================================
-    // 11. STARTUP BOOTSTRAP (OPENS DIRECTLY IN 3D VIEW)
+    // 12. STARTUP BOOTSTRAP
     // =========================================================================
     window.onload = function () {
       lucide.createIcons();
       renderLeftSidebar();
       loadPresetLayout('st_joseph_full');
       setViewMode('3D');
-      setCameraPreset3D('farm_drone');
+      setCameraPreset3D('satellite');
+      fetchEsriSatelliteGrid();
     };
   </script>
 </body>
