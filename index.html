@@ -1,1740 +1,200 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>School Site Planner & Landscape CAD v5.1 — Saint Joseph Mueang-Ake</title>
-  <!-- Three.js r128 & OrbitControls -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <style>
-    :root {
-      --bg-dark: #0f172a;
-      --bg-panel: #1e293b;
-      --bg-card: #334155;
-      --accent: #10b981;
-      --accent-hover: #059669;
-      --blue: #3b82f6;
-      --amber: #f59e0b;
-      --danger: #ef4444;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: #334155;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: var(--bg-dark); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
-
-    /* Top Header Toolbar */
-    header {
-      height: 54px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 12px; gap: 8px; z-index: 20;
-    }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #34d399; white-space: nowrap; }
-    .brand span.badge { background: rgba(16,185,129,0.2); border: 1px solid #10b981; padding: 2px 6px; border-radius: 4px; font-size: 11px; color: #a7f3d0; }
-
-    .toolbar-group { display: flex; align-items: center; gap: 6px; }
-    button, select, input[type="number"], input[type="text"] {
-      background: var(--bg-card); color: var(--text-main); border: 1px solid #475569;
-      border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; transition: 0.15s;
-    }
-    button:hover { background: #475569; }
-    button.active { background: var(--accent); border-color: var(--accent); color: #064e3b; font-weight: 700; }
-    button.blue-btn { background: var(--blue); border-color: var(--blue); color: white; font-weight: 600; }
-    button.blue-btn:hover { background: #2563eb; }
-    button.amber-btn { background: var(--amber); border-color: var(--amber); color: #451a03; font-weight: 600; }
-    button.danger-btn { background: rgba(239,68,68,0.2); border-color: var(--danger); color: #fca5a5; }
-    button.danger-btn:hover { background: var(--danger); color: white; }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    /* Main Workspace Layout */
-    .workspace { flex: 1; display: flex; overflow: hidden; position: relative; }
-
-    /* Left Sidebar */
-    aside.left-panel {
-      width: 280px; background: var(--bg-panel); border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; z-index: 10;
-    }
-    .tab-bar { display: flex; border-bottom: 1px solid var(--border); }
-    .tab-btn {
-      flex: 1; border-radius: 0; border: none; background: transparent; padding: 10px 4px;
-      font-size: 11px; font-weight: 600; color: var(--text-muted); border-bottom: 2px solid transparent;
-    }
-    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(16,185,129,0.08); }
-    .tab-content { flex: 1; overflow-y: auto; padding: 12px; display: none; flex-direction: column; gap: 10px; }
-    .tab-content.active { display: flex; }
-
-    .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-top: 4px; font-weight: 700; }
-    .palette-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .palette-item {
-      background: var(--bg-card); border: 1px solid #475569; border-radius: 8px; padding: 8px;
-      text-align: left; display: flex; flex-direction: column; gap: 4px;
-    }
-    .palette-item:hover { border-color: var(--accent); transform: translateY(-1px); }
-    .palette-item .title { font-size: 12px; font-weight: 600; color: #f1f5f9; }
-    .palette-item .dim { font-size: 10px; color: var(--text-muted); }
-
-    .control-box { background: rgba(15,23,42,0.5); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
-    .row input, .row select { width: 115px; padding: 4px 6px; }
-
-    /* Center Viewport */
-    main.viewport { flex: 1; position: relative; background: #0b1120; overflow: hidden; }
-    #canvas2d, #container3d { position: absolute; inset: 0; width: 100%; height: 100%; }
-    #container3d { display: none; }
-
-    /* Floating Camera & Status Overlays */
-    .camera-bar {
-      position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 15;
-      background: rgba(15,23,42,0.85); backdrop-filter: blur(6px); padding: 6px; border-radius: 8px; border: 1px solid var(--border);
-    }
-    .kbd-hint {
-      position: absolute; bottom: 12px; right: 12px; background: rgba(15,23,42,0.88);
-      border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 11px; color: #cbd5e1; z-index: 15;
-      line-height: 1.5; pointer-events: none;
-    }
-    .kbd { background: #334155; border: 1px solid #64748b; border-radius: 4px; padding: 1px 5px; font-weight: 700; color: #fff; }
-
-    /* Street View Google-style HUD */
-    #streetViewHud {
-      position: absolute; top: 64px; left: 12px; background: rgba(15,23,42,0.9);
-      border: 1px solid #475569; border-radius: 8px; padding: 10px 14px; z-index: 15; display: none;
-      max-width: 280px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-    }
-    #streetViewHud h4 { font-size: 13px; color: #fff; margin-bottom: 2px; }
-    #streetViewHud p { font-size: 11px; color: #94a3b8; }
-    #streetViewHud .sv-badge { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 11px; color: #34d399; font-weight: 600; }
-
-    #minimapBox {
-      position: absolute; bottom: 12px; left: 12px; width: 170px; height: 170px;
-      background: rgba(15,23,42,0.92); border: 2px solid #64748b; border-radius: 10px;
-      overflow: hidden; z-index: 15; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.5);
-    }
-    #minimapCanvas { width: 100%; height: 100%; }
-
-    /* Right Inspector Panel */
-    aside.right-panel {
-      width: 265px; background: var(--bg-panel); border-left: 1px solid var(--border);
-      padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; z-index: 10;
-    }
-    .boq-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    .boq-table th, .boq-table td { border-bottom: 1px solid var(--border); padding: 6px 4px; text-align: left; }
-    .boq-table th { color: var(--text-muted); }
-    .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #10b981; color: #064e3b; font-weight: 700; padding: 8px 16px;
-      border-radius: 20px; font-size: 12px; z-index: 100; opacity: 0; transition: 0.25s; pointer-events: none;
-    }
-    .toast.show { opacity: 1; }
-  </style>
-</head>
-<body>
-
-  <!-- Top Header -->
-  <header>
-    <div class="brand">
-      🏫 SCHOOL SITE PLANNER & LANDSCAPE CAD <span class="badge">v5.1 Saint Joseph Mueang-Ake</span>
-    </div>
-
-    <div class="toolbar-group">
-      <button id="btnMode2D" class="active" onclick="setMode('2d')">📐 2D Plan View (เขียนแบบ)</button>
-      <button id="btnMode3D" onclick="setMode('3d')">🌍 3D Satellite & Street View</button>
-    </div>
-
-    <div class="toolbar-group">
-      <button id="btnUndo" onclick="undo()" title="ย้อนกลับ (Ctrl+Z)">↩️ ย้อนกลับ</button>
-      <button id="btnRedo" onclick="redo()" title="ทำซ้ำ (Ctrl+Y)">↪️ ทำซ้ำ</button>
-      <select id="snapStepSelect" onchange="updateSnapStep()" title="ความละเอียดการดูดลงบล็อก">
-        <option value="1.0" selected>🧲 ดูดบล็อก: 1.0 ม.</option>
-        <option value="0.5">🧲 ดูดบล็อก: 0.5 ม.</option>
-        <option value="0.1">🧲 ละเอียด: 0.1 ม.</option>
-        <option value="0">อิสระ (ปิด Snap)</option>
-      </select>
-    </div>
-
-    <div class="toolbar-group">
-      <button onclick="resetDefaultCampus()" title="รีเซ็ตกลับไปผังเริ่มต้นโรงเรียน">🔄 รีเซ็ตผัง รร.</button>
-      <button class="blue-btn" onclick="exportProjectJSON()">💾 บันทึก (.json)</button>
-      <button onclick="document.getElementById('importJsonInput').click()">📂 โหลดไฟล์</button>
-      <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importProjectJSON(event)" />
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <div class="workspace">
-    <!-- Left Panel -->
-    <aside class="left-panel">
-      <div class="tab-bar">
-        <button class="tab-btn active" onclick="switchTab('tabObjects', this)">🏗️ วัตถุ & สวน</button>
-        <button class="tab-btn" onclick="switchTab('tabPerimeter', this)">🧱 กำแพง 4 ด้าน</button>
-        <button class="tab-btn" onclick="switchTab('tabSatellite', this)">🛰️ ดาวเทียมจริง</button>
-      </div>
-
-      <!-- Tab 1: Objects & Farm -->
-      <div id="tabObjects" class="tab-content active">
-        <div class="section-title">อาคาร & โครงสร้างหลัก</div>
-        <div class="palette-grid">
-          <button class="palette-item" onclick="addObject('building')">
-            <span class="title">🏫 อาคารเรียนปั้นหยา</span>
-            <span class="dim">20 × 12 ม. (2 ชั้น)</span>
-          </button>
-          <button class="palette-item" onclick="addObject('dome')">
-            <span class="title">🏟️ โดม/โรงยิมหลังคาโค้ง</span>
-            <span class="dim">24 × 16 ม.</span>
-          </button>
-          <button class="palette-item" onclick="addObject('gate')">
-            <span class="title">⛩️ ซุ้มประตูโรงเรียน</span>
-            <span class="dim">12 × 3 ม. (เอกอุดร)</span>
-          </button>
-          <button class="palette-item" onclick="addObject('court')">
-            <span class="title">🏀 สนามบาสเกตบอล</span>
-            <span class="dim">28 × 15 ม.</span>
-          </button>
-        </div>
-
-        <div class="section-title">สวนเกษตรริมกำแพง & ลาน</div>
-        <div class="palette-grid">
-          <button class="palette-item" onclick="addObject('vegBed')">
-            <span class="title">🌱 แปลงผักยกสูง+ป้าย</span>
-            <span class="dim">10 × 1.5 ม. (พริก/มะเขือ)</span>
-          </button>
-          <button class="palette-item" onclick="addObject('potRack')">
-            <span class="title">🪴 ชั้นกระถาง 3 ชั้น</span>
-            <span class="dim">10 × 1.0 ม.</span>
-          </button>
-          <button class="palette-item" onclick="addObject('greenhouse')">
-            <span class="title">⛺ เรือนเพาะชำเขียว</span>
-            <span class="dim">4 × 3 ม.</span>
-          </button>
-          <button class="palette-item" onclick="addObject('turf')">
-            <span class="title">🟩 ทางเดินหญ้าเทียม</span>
-            <span class="dim">12 × 3 ม.</span>
-          </button>
-          <button class="palette-item" onclick="addObject('parking')">
-            <span class="title">🚗 ลานจอดรถตีเส้น</span>
-            <span class="dim">16 × 10 ม.</span>
-          </button>
-          <button class="palette-item" onclick="addObject('tree')">
-            <span class="title">🌳 ต้นไม้ใหญ่ให้ร่มเงา</span>
-            <span class="dim">4 × 4 ม.</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Tab 2: 4-Sided Perimeter Builder -->
-      <div id="tabPerimeter" class="tab-content">
-        <div class="section-title">ระบบกำแพงและพื้นล้อมรอบ 4 ด้าน</div>
-        <div class="control-box">
-          <div class="row"><span>ความกว้างแปลง (X):</span><input type="number" id="siteWidthInput" value="76" step="2" min="20" max="200" onchange="updateSiteBounds()"></div>
-          <div class="row"><span>ความลึกแปลง (Z):</span><input type="number" id="siteDepthInput" value="68" step="2" min="20" max="200" onchange="updateSiteBounds()"></div>
-          <div class="row"><span>ความสูงกำแพง (ม.):</span><input type="number" id="wallHeightInput" value="2.6" step="0.2" min="1" max="5" onchange="updateSiteBounds()"></div>
-          <button class="active" onclick="autoWrapPerimeter()">✨ สร้างกำแพง & พื้นล้อมรอบอัตโนมัติ</button>
-        </div>
-
-        <div class="section-title">รูปแบบกำแพงแต่ละด้าน</div>
-        <div class="control-box">
-          <div class="row">
-            <span>ด้านเหนือ (ซอยเอกอุดร):</span>
-            <select id="wallNorthType" onchange="updateSiteBounds()">
-              <option value="school_front" selected>รั้วเหล็ก+ป้าย รร.+ซุ้มประตู</option>
-              <option value="solid">กำแพงปูนทึบ</option>
-              <option value="none">เปิดโล่ง</option>
-            </select>
-          </div>
-          <div class="row">
-            <span>ด้านตะวันออก (ริมคลอง):</span>
-            <select id="wallEastType" onchange="updateSiteBounds()">
-              <option value="canal_wall" selected>เขื่อนปูนกั้นคลอง+รั้ว</option>
-              <option value="solid">กำแพงปูนทึบ</option>
-              <option value="none">เปิดโล่ง</option>
-            </select>
-          </div>
-          <div class="row">
-            <span>ด้านใต้ (หลังโรงเรียน):</span>
-            <select id="wallSouthType" onchange="updateSiteBounds()">
-              <option value="solid" selected>กำแพงปูนทึบพร้อมเสา</option>
-              <option value="none">เปิดโล่ง</option>
-            </select>
-          </div>
-          <div class="row">
-            <span>ด้านตะวันตก (ซอยข้าง):</span>
-            <select id="wallWestType" onchange="updateSiteBounds()">
-              <option value="solid" selected>กำแพงปูนทึบพร้อมเสา</option>
-              <option value="canal_wall">รั้วโปร่ง</option>
-              <option value="none">เปิดโล่ง</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 3: Real-World Satellite Map (Esri & Google Screenshot Calibrator) -->
-      <div id="tabSatellite" class="tab-content">
-        <div class="section-title">ดึงภาพดาวเทียมจริงทั่วโลก (Esri World Imagery)</div>
-        <div class="control-box">
-          <div class="row"><span>ละติจูด (Lat):</span><input type="text" id="satLat" value="13.9635"></div>
-          <div class="row"><span>ลองจิจูด (Lng):</span><input type="text" id="satLng" value="100.5915"></div>
-          <div class="row">
-            <span>ระดับซูม:</span>
-            <select id="satZoom">
-              <option value="17">ซูม 17 (ภาพรวมย่าน)</option>
-              <option value="18" selected>ซูม 18 (เห็นอาคารชัด)</option>
-              <option value="19">ซูม 19 (ใกล้สุด)</option>
-            </select>
-          </div>
-          <button class="blue-btn" onclick="loadEsriSatellite()">🛰️ โหลดภาพดาวเทียมจริง</button>
-          <label style="font-size:11px; display:flex; align-items:center; gap:6px; cursor:pointer;">
-            <input type="checkbox" id="chkShowSat" checked onchange="toggleSatelliteLayer()"> แสดงภาพดาวเทียมบนพื้น 2D/3D
-          </label>
-        </div>
-
-        <div class="section-title">อัปโหลดภาพ Google Maps & เทียบสเกล 30 ม.</div>
-        <div class="control-box">
-          <button onclick="document.getElementById('satImageUpload').click()">🖼️ เลือกไฟล์ภาพแคป Google Maps</button>
-          <input type="file" id="satImageUpload" accept="image/*" style="display:none" onchange="handleCustomSatUpload(event)">
-          <div class="row">
-            <span>หมุนภาพ (องศา):</span>
-            <input type="number" id="satRotation" value="-14" step="1" onchange="updateSatTransform()">
-          </div>
-          <div class="row">
-            <span>ความโปร่งใส (%):</span>
-            <input type="number" id="satOpacity" value="85" min="10" max="100" step="5" onchange="updateSatTransform()">
-          </div>
-          <button id="btnCalibrate30m" class="amber-btn" onclick="startScaleCalibration()">📏 คลิก 2 จุดเทียบแถบ 30 ม.</button>
-          <p id="calibStatus" style="font-size:10px; color:#94a3b8;">สถานะ: พร้อมใช้งาน (1 ช่องกริด = 1.0 เมตร)</p>
-        </div>
-        <p style="font-size:10px; color:#64748b;">ภาพดาวเทียมสาธารณะโดย Esri, Maxar, Earthstar Geographics</p>
-      </div>
-    </aside>
-
-    <!-- Center Viewport -->
-    <main class="viewport" id="viewportMain">
-      <canvas id="canvas2d"></canvas>
-      <div id="container3d"></div>
-
-      <!-- Camera Preset Buttons (3D Mode) -->
-      <div class="camera-bar" id="cameraBar3D" style="display:none;">
-        <button class="active" onclick="setCameraPreset('satellite', this)">🛰️ Google Map 3D (มุมสูง)</button>
-        <button onclick="setCameraPreset('farmCorner', this)">🌿 มุมสวนเกษตรตึก L (Drone)</button>
-        <button onclick="setCameraPreset('walkway', this)">🚶 เดินชมทางเดินหญ้าเทียม</button>
-        <button onclick="setCameraPreset('streetView', this)">📍 Google Street View (ซุ้มประตู)</button>
-      </div>
-
-      <!-- Google Street View Style Top-Left Badge -->
-      <div id="streetViewHud">
-        <h4>324 ซอย เอกอุดร (หน้า รร.เซนต์โยเซฟเมืองเอก)</h4>
-        <p>ตำบล หลักหก, อำเภอเมืองปทุมธานี, ปทุมธานี</p>
-        <div class="sv-badge">🟢 Google Street View 3D Simulation</div>
-      </div>
-
-      <!-- 2D Minimap in 3D Mode -->
-      <div id="minimapBox">
-        <canvas id="minimapCanvas" width="170" height="170"></canvas>
-      </div>
-
-      <!-- Keyboard Navigation Help -->
-      <div class="kbd-hint" id="kbdHint">
-        <div><span class="kbd">↑</span> <span class="kbd">↓</span> <span class="kbd">←</span> <span class="kbd">→</span> หรือ <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> : เดิน/เลื่อนมุมกล้อง</div>
-        <div><span class="kbd">Q</span> / <span class="kbd">E</span> : ลด/เพิ่มระดับความสูงกล้อง | <b>ลากเมาส์</b> : หมุนมุมมอง</div>
-      </div>
-    </main>
-
-    <!-- Right Inspector Panel -->
-    <aside class="right-panel">
-      <div class="section-title">คุณสมบัติวัตถุที่เลือก (ตรงบล็อก 1:1)</div>
-      <div id="inspectorEmpty" style="font-size:12px; color:var(--text-muted); padding:10px; background:rgba(15,23,42,0.4); border-radius:8px;">
-        คลิกเลือกวัตถุในหน้า <b>2D Plan View</b> เพื่อปรับตำแหน่ง ขนาด หรือหมุน 90° แบบตรงบล็อก
-      </div>
-
-      <div id="inspectorForm" class="control-box" style="display:none;">
-        <div class="row"><span>ชื่อรายการ:</span><input type="text" id="propName" onchange="applyInspector()"></div>
-        <div class="row"><span>พิกัด X (เมตร):</span><input type="number" id="propX" step="0.5" onchange="applyInspector()"></div>
-        <div class="row"><span>พิกัด Z (เมตร):</span><input type="number" id="propZ" step="0.5" onchange="applyInspector()"></div>
-        <div class="row"><span>ความกว้าง W (ม.):</span><input type="number" id="propW" step="0.5" min="0.5" onchange="applyInspector()"></div>
-        <div class="row"><span>ความยาว D (ม.):</span><input type="number" id="propD" step="0.5" min="0.5" onchange="applyInspector()"></div>
-        <div class="row"><span>ความสูง H (ม.):</span><input type="number" id="propH" step="0.2" min="0.1" onchange="applyInspector()"></div>
-        <div style="display:flex; gap:6px; margin-top:4px;">
-          <button style="flex:1;" onclick="rotateSelected90()">🔄 หมุน 90° (สลับ W/D)</button>
-          <button class="danger-btn" onclick="deleteSelected()">🗑️ ลบ</button>
-        </div>
-      </div>
-
-      <div class="section-title">สรุปปริมาณงานเบื้องต้น (LIVE BOQ)</div>
-      <table class="boq-table">
-        <thead>
-          <tr><th>รายการ</th><th>จำนวน/พื้นที่</th></tr>
-        </thead>
-        <tbody id="boqBody"></tbody>
-      </table>
-    </aside>
-  </div>
-
-  <div id="toast" class="toast">บันทึกเรียบร้อย</div>
-
+<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ออกแบบผังโรงเรียนและสวน 3D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;background:#17301f;color:#fff;overflow:hidden}
+.bar{display:flex;gap:6px;padding:8px;overflow-x:auto;flex:none}
+button,select{font-size:14px;padding:10px 12px;border:0;border-radius:8px;background:#2f5139;color:#fff;white-space:nowrap}
+#view{flex:1;min-height:0;position:relative;touch-action:none}
+#sel{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;overflow-x:auto;background:#000a;padding:8px;border-radius:10px;align-items:center}
+#info{position:absolute;top:8px;left:8px;background:#000a;padding:6px 10px;border-radius:8px;font-size:12px}
+</style></head><body>
+<div class="bar"><select id="add"></select><button data-a="school">🏫 ผังโรงเรียน</button><button data-a="home">🏡 ผังบ้านสวน</button><button data-a="top">📐 มุมบน</button><button data-a="iso">🌍 มุม 3D</button><button data-a="roof">🏠 หลังคา</button><button data-a="wall">🧱 กำแพง</button></div>
+<div class="bar"><button data-a="undo">↩️ ย้อน</button><button data-a="redo">↪️ ทำซ้ำ</button><button data-a="save">💾 บันทึก</button><button data-a="load">📂 เปิดไฟล์</button><input type="file" id="file" accept=".json" hidden></div>
+<div id="view"><div id="info"></div><div id="sel"><b id="name"></b><button data-a="rot">🔄 หมุน</button><button data-a="big">➕ ขยาย</button><button data-a="small">➖ ย่อ</button><button data-a="copy">⧉ คัดลอก</button><button data-a="del">🗑️ ลบ</button></div></div>
 <script>
-// ============================================================================
-// 1. GLOBAL STATE & DATA MODEL (Saint Joseph Mueang-Ake Campus)
-// ============================================================================
-let currentMode = '2d';
-let snapStep = 1.0;
-let selectedId = null;
-let historyStack = [];
-let redoStack = [];
+const T=THREE, rnd=(a,b)=>a+Math.random()*(b-a);
+let showRoof=true, campusGroup3d;
+function tex(base, kind, rx, ry) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0,0,256,256);
+  for (let i=0;i<2600;i++){ g.fillStyle = Math.random()<.5?'rgba(0,0,0,.14)':'rgba(255,255,220,.12)';
+    g.fillRect(rnd(0,256),rnd(0,256),rnd(1,3),kind==='grass'?rnd(3,8):2); }
+  g.fillStyle='rgba(0,0,0,.3)';
+  if (kind==='wood') for(let y=0;y<256;y+=32){ g.fillRect(0,y,256,2); g.fillRect(rnd(0,256),y,2,32); }
+  if (kind==='tile') for(let y=0;y<256;y+=24){ g.fillRect(0,y,256,4); for(let x=(y%48)/2;x<256;x+=24) g.fillRect(x,y,2,24); }
+  const t = new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(rx,ry); t.encoding=T.sRGBEncoding; return t;
+}
+const mat = (color, o={}) => new T.MeshStandardMaterial(Object.assign({color, roughness:.8}, o));
+const tm = (base,kind,rx,ry,o) => mat(0xffffff, Object.assign({map:tex(base,kind,rx,ry)}, o));
+function add(geo, m, x, y, z) { const o = new T.Mesh(geo,m); o.position.set(x,y,z); campusGroup3d.add(o); return o; }
+const box = (w,h,d,m,x,y,z) => add(new T.BoxGeometry(w,h,d),m,x,y,z);
+const ball = (r,m,x,y,z) => add(new T.IcosahedronGeometry(r,1),m,x,y,z);
 
-// 2D Viewport Pan/Zoom (1 meter = scale2D pixels)
-let view2D = { offsetX: 0, offsetY: 0, scale: 8.5 };
-let isDraggingObj = false;
-let isPanning2D = false;
-let dragStartMouse = { x: 0, y: 0 };
-let dragStartObjPos = { x: 0, z: 0 };
-let preDragSnapshot = null;
-let alignmentGuides = [];
+function gable(w,d,h,m,x,y,z) {
+  const s = new T.Shape(); s.moveTo(-w/2,0); s.lineTo(0,h); s.lineTo(w/2,0); s.closePath();
+  const g = new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}); g.translate(0,0,-d/2);
+  return add(g,m,x,y,z);
+}
 
-// Satellite Layer State
-let satState = {
-  visible: true,
-  image: null,
-  metersPerPixel: 0.45,
-  rotationDeg: -14,
-  opacity: 0.85,
-  calibrating: false,
-  calibPoints: []
+const draw = {
+  tree(o,x,z) {
+    add(new T.CylinderGeometry(.18,.35,o.h*.5,8), mat(0x6b4423), x, o.h*.25, z);
+    const leaf = [0x2f6b1f,0x3f8228,0x55962f].map(c=>mat(c,{flatShading:true}));
+    for (let i=0;i<22;i++) ball(o.w*rnd(.18,.3), leaf[i%3], x+rnd(-.4,.4)*o.w, o.h*rnd(.55,.85), z+rnd(-.4,.4)*o.w);
+  },
+  palm(o,x,z) {
+    add(new T.CylinderGeometry(.12,.2,o.h*.8,8), mat(0x8a6a45), x, o.h*.4, z);
+    const leaf = mat(0x3f9b32,{side:T.DoubleSide});
+    for (let i=0;i<9;i++) {
+      const g = new T.PlaneGeometry(o.w*.75,.7,8,1), p = g.attributes.position; g.translate(o.w*.375,0,0);
+      for (let k=0;k<p.count;k++){ const t=p.getX(k)/(o.w*.75); p.setZ(k,p.getY(k)*(1-t*.9)); p.setY(k, t*1.6-t*t*2.4); }
+      g.computeVertexNormals(); add(g,leaf,x,o.h*.8,z).rotation.y = i*Math.PI*2/9;
+    }
+  },
+  pond(o,x,z) {
+    const s = new T.Shape(), pts=[];
+    for (let i=0;i<20;i++){ const a=i/20*Math.PI*2, k=1+.12*Math.sin(a*3); pts.push(new T.Vector2(Math.cos(a)*o.w/2*k, Math.sin(a)*o.d/2*k)); }
+    s.moveTo(pts[0].x,pts[0].y); s.splineThru(pts.slice(1).concat(pts[0]));
+    add(new T.ShapeGeometry(s,24), mat(0x1b7f86,{roughness:.08,metalness:.35}), x, .12, z).rotation.x = -Math.PI/2;
+    const rock = mat(0x9a958a,{flatShading:true});
+    pts.forEach(p => { ball(rnd(.25,.5),rock,x+p.x,.15,z-p.y); ball(rnd(.2,.4),mat(0x4c8c2b),x+p.x*1.12,.3,z-p.y*1.12); });
+  },
+  bridge(o,x,z) {
+    const red = mat(0xc81e1e), white = mat(0xf5f5f0), n=14;
+    for (let i=0;i<n;i++){ const t=(i+.5)/n, pz=o.z+t*o.d, y=.25+Math.sin(t*Math.PI)*o.h;
+      box(o.w,.12,o.d/n+.05,white,x,y,pz);
+      [-1,1].forEach(s=>{ box(.12,.9,.12,white,x+s*o.w/2,y+.45,pz); box(.16,.14,o.d/n+.12,red,x+s*o.w/2,y+.92,pz); }); }
+  },
+  hedge(o) {
+    const n = Math.ceil(Math.max(o.w,o.d)/.6), leaf = mat(0x3d7a24,{flatShading:true});
+    for (let i=0;i<n;i++){ const t=(i+.5)/n;
+      ball(Math.min(o.w,o.d)*.62, leaf, o.w>o.d?o.x+t*o.w:o.x+o.w/2, o.h*.6, o.w>o.d?o.z+o.d/2:o.z+t*o.d); }
+  },
+  greenhouse(o,x,z) {
+    const glass = mat(0xbfe3dd,{transparent:true,opacity:.35,roughness:.1}), frame = mat(0x4b5563);
+    box(o.w,o.h*.65,o.d,glass,x,o.h*.33,z);
+    gable(o.w+.3,o.d+.3,o.h*.45,mat(0x334155,{metalness:.4,roughness:.4}),x,o.h*.65,z);
+    for (let i=0;i<=4;i++) [-1,1].forEach(s=>box(.08,o.h*.65,.08,frame,x+s*o.w/2,o.h*.33,o.z+i*o.d/4));
+  },
+  building(o,x,z) {
+    const wh=o.h*.72, glass=mat(0x243447,{roughness:.1,metalness:.6});
+    box(o.w,wh,o.d,mat(0xf1e9da),x,wh/2,z);
+    for (const y of [1.7, wh-1.3]) {
+      for (let px=o.x+1.5; px<o.x+o.w-1; px+=2.6) box(1.5,1.3,o.d+.1,glass,px,y,z);
+      for (let pz=o.z+1.5; pz<o.z+o.d-1; pz+=2.6) box(o.w+.1,1.3,1.5,glass,x,y,pz);
+    }
+    const along = o.d>=o.w, span=(along?o.w:o.d)+1, len=(along?o.d:o.w)+1;
+    const r = gable(span,len,o.h*.3,tm('#9a4f3c','tile',.4,.4),x,wh,z); if(!along) r.rotation.y=Math.PI/2;
+  },
+  house(o,x,z) {
+    const wall=mat(0xf4f1ea), H=2.9, W=o.w, D=o.d;
+    box(W+2,.4,D+2,tm('#a8713d','wood',4,4),x,.2,z);
+    const glass=mat(0x9fd0e0,{transparent:true,opacity:.35,roughness:.05,metalness:.4});
+    box(W,H,.2,wall,x,.4+H/2,o.z); box(.2,H,D,wall,o.x+W,.4+H/2,z);
+    box(.1,H,D,glass,o.x,.4+H/2,z); box(W,H,.1,glass,x,.4+H/2,o.z+D);
+    box(W,H*.8,.15,wall,x,.4+H*.4,o.z+D*.4);
+    const bed=(bx,bz)=>{ box(2,.5,2.2,mat(0xffffff),bx,.65,bz); box(2.02,.1,1.2,mat(0x9ca3af),bx,.95,bz+.45); box(1.6,.2,.5,mat(0xfacc15),bx,1,bz-.7); };
+    bed(o.x+W*.25,o.z+D*.2);
+    box(2.4,.7,.9,mat(0x8b8fa3),o.x+W*.7,.75,o.z+D*.6); box(1.2,.4,.7,mat(0x8a5a2b),o.x+W*.7,.6,o.z+D*.75);
+    box(1.6,.1,1,mat(0xc08a50),o.x+W*.3,1.15,o.z+D*.7);
+    if (showRoof) { gable(W+1,D+1,2.2,tm('#8a9099','tile',.4,.4),x,.4+H,z); }
+  },
+  carport(o,x,z) {
+    const white=mat(0xf3f4f6);
+    [[0,0],[1,0],[0,1],[1,1]].forEach(p=>box(.2,2.6,.2,white,o.x+p[0]*o.w,1.3,o.z+p[1]*o.d));
+    for (let pz=o.z; pz<=o.z+o.d; pz+=.6) box(o.w+.4,.12,.22,white,x,2.65,pz);
+    box(1.8,.6,4,mat(0xffffff,{roughness:.2,metalness:.5}),x,.7,z);
+    box(1.6,.55,2,mat(0x1f2937,{roughness:.1,metalness:.6}),x,1.25,z+.2);
+    [-1,1].forEach(a=>[-1,1].forEach(b=>{ const w=add(new T.CylinderGeometry(.38,.38,.25,16),mat(0x111111),x+a*.9,.45,z+b*1.3); w.rotation.z=Math.PI/2; }));
+  }
 };
 
-// Campus Site Boundary & 4-Sided Perimeter
-let siteConfig = {
-  width: 76,
-  depth: 68,
-  wallHeight: 2.6,
-  north: 'school_front',
-  east: 'canal_wall',
-  south: 'solid',
-  west: 'solid'
-};
 
-let sceneObjects = [];
-
-function getDefaultCampusObjects() {
-  return [
-    // L-Shaped School Building (2 Wings connected at corner)
-    { id: 'bldg_main', type: 'building', name: 'อาคารเรียนหลัก (ปีกเหนือ-ใต้)', x: 6, z: -18, w: 14, d: 34, h: 8.5, color: '#f5efe6', roofColor: '#8c4a3c' },
-    { id: 'bldg_wing', type: 'building', name: 'อาคารเรียนปีกตะวันออก-ตก', x: -14, z: 2, w: 20, d: 14, h: 8.5, color: '#f5efe6', roofColor: '#8c4a3c' },
-
-    // Gymnasium Dome (South-East near canal)
-    { id: 'gym_dome', type: 'dome', name: 'โดมกีฬาอเนกประสงค์ริมคลอง', x: 6, z: 18, w: 16, d: 14, h: 7.5, color: '#cbd5e1', roofColor: '#94a3b8' },
-
-    // Basketball Court (North-West Front)
-    { id: 'bball_court', type: 'court', name: 'สนามบาสเกตบอลกลางแจ้ง', x: -28, z: -22, w: 24, d: 14, h: 0.08, color: '#15803d' },
-
-    // Parking Lot (West side)
-    { id: 'parking_west', type: 'parking', name: 'ลานจอดรถฝั่งตะวันตก', x: -34, z: 2, w: 16, d: 26, h: 0.06, color: '#64748b' },
-
-    // Wall Agricultural Garden (Along L-Shaped Building & Perimeter)
-    { id: 'turf_1', type: 'turf', name: 'ทางเดินหญ้าเทียมริมตึก L (ฝั่ง A)', x: 20, z: -18, w: 4, d: 32, h: 0.05, color: '#22c55e' },
-    { id: 'veg_1', type: 'vegBed', name: 'แปลงผักยกสูง+ป้าย (พริก/มะเขือ/ถั่ว)', x: 20, z: -17, w: 1.5, d: 30, h: 0.45, color: '#92400e' },
-    { id: 'rack_1', type: 'potRack', name: 'ชั้นกระถางดอกไม้ 3 ชั้นริมรั้ว', x: 23, z: -17, w: 1.0, d: 28, h: 1.3, color: '#d97706' },
-    { id: 'gh_1', type: 'greenhouse', name: 'เรือนเพาะชำตาข่ายเขียว', x: 20, z: -21, w: 4, d: 3, h: 2.3, color: '#16a34a' },
-
-    { id: 'turf_2', type: 'turf', name: 'ทางเดินหญ้าเทียมริมตึก L (ฝั่ง B)', x: -14, z: 16, w: 20, d: 4, h: 0.05, color: '#22c55e' },
-    { id: 'veg_2', type: 'vegBed', name: 'แปลงผักยกสูงริมผนังฝั่ง B', x: -13, z: 16, w: 18, d: 1.5, h: 0.45, color: '#92400e' },
-    { id: 'rack_2', type: 'potRack', name: 'ชั้นกระถาง 3 ชั้นฝั่ง B', x: -13, z: 19, w: 18, d: 1.0, h: 1.3, color: '#d97706' },
-
-    // Main School Gate (North facing Soi Ek Udon)
-    { id: 'main_gate', type: 'gate', name: 'ซุ้มประตูโรงเรียนเซนต์โยเซฟเมืองเอก', x: -6, z: -34, w: 14, d: 3, h: 5.2, color: '#fde68a' },
-
-    // Shade Trees
-    { id: 'tree_1', type: 'tree', name: 'ต้นไม้ใหญ่หน้าโรงเรียน 1', x: -32, z: -30, w: 4, d: 4, h: 7.0, color: '#166534' },
-    { id: 'tree_2', type: 'tree', name: 'ต้นไม้ใหญ่หน้าโรงเรียน 2', x: -24, z: -30, w: 4, d: 4, h: 6.5, color: '#15803d' },
-    { id: 'tree_3', type: 'tree', name: 'ต้นไม้ใหญ่แนวรั้วตะวันตก', x: -34, z: -8, w: 4, d: 4, h: 6.8, color: '#166534' }
-  ];
-}
-
-// ============================================================================
-// 2. UNDO / REDO & SNAPPING ENGINE
-// ============================================================================
-function cloneState() {
-  return JSON.stringify({ objects: sceneObjects, site: siteConfig });
-}
-
-function pushHistory(snapshotStr = null) {
-  const snap = snapshotStr || cloneState();
-  if (historyStack.length === 0 || historyStack[historyStack.length - 1] !== snap) {
-    historyStack.push(snap);
-    if (historyStack.length > 40) historyStack.shift();
-    redoStack = [];
-    updateHistoryButtons();
-  }
-}
-
-function undo() {
-  if (historyStack.length <= 1) return;
-  const current = historyStack.pop();
-  redoStack.push(current);
-  const prev = JSON.parse(historyStack[historyStack.length - 1]);
-  sceneObjects = prev.objects;
-  siteConfig = prev.site;
-  syncSiteInputs();
-  refreshAll();
-  showToast('ย้อนกลับ 1 ขั้นตอน');
-}
-
-function redo() {
-  if (redoStack.length === 0) return;
-  const nextStr = redoStack.pop();
-  historyStack.push(nextStr);
-  const next = JSON.parse(nextStr);
-  sceneObjects = next.objects;
-  siteConfig = next.site;
-  syncSiteInputs();
-  refreshAll();
-  showToast('ทำซ้ำเรียบร้อย');
-}
-
-function updateHistoryButtons() {
-  document.getElementById('btnUndo').disabled = historyStack.length <= 1;
-  document.getElementById('btnRedo').disabled = redoStack.length === 0;
-}
-
-function updateSnapStep() {
-  snapStep = parseFloat(document.getElementById('snapStepSelect').value);
-}
-
-function snapCoord(val) {
-  if (!snapStep || snapStep <= 0) return Math.round(val * 100) / 100;
-  return Math.round(val / snapStep) * snapStep;
-}
-
-// 2-Stage Edge + Grid Snapping
-function applySmartSnap(movingObj, rawX, rawZ) {
-  alignmentGuides = [];
-  let x = snapCoord(rawX);
-  let z = snapCoord(rawZ);
-  const edgeThreshold = 0.6; // meters
-
-  for (const other of sceneObjects) {
-    if (other.id === movingObj.id) continue;
-    // Snap Left-to-Right or Left-to-Left
-    if (Math.abs(rawX - (other.x + other.w)) < edgeThreshold) {
-      x = other.x + other.w;
-      alignmentGuides.push({ type: 'v', pos: x });
-    } else if (Math.abs((rawX + movingObj.w) - other.x) < edgeThreshold) {
-      x = other.x - movingObj.w;
-      alignmentGuides.push({ type: 'v', pos: other.x });
-    } else if (Math.abs(rawX - other.x) < edgeThreshold) {
-      x = other.x;
-      alignmentGuides.push({ type: 'v', pos: x });
-    }
-
-    // Snap Top-to-Bottom or Top-to-Top
-    if (Math.abs(rawZ - (other.z + other.d)) < edgeThreshold) {
-      z = other.z + other.d;
-      alignmentGuides.push({ type: 'h', pos: z });
-    } else if (Math.abs((rawZ + movingObj.d) - other.z) < edgeThreshold) {
-      z = other.z - movingObj.d;
-      alignmentGuides.push({ type: 'h', pos: other.z });
-    } else if (Math.abs(rawZ - other.z) < edgeThreshold) {
-      z = other.z;
-      alignmentGuides.push({ type: 'h', pos: z });
-    }
-  }
-  return { x: Number(x.toFixed(2)), z: Number(z.toFixed(2)) };
-}
-
-// ============================================================================
-// 3. 2D CAD RENDERER & INTERACTION
-// ============================================================================
-const canvas2d = document.getElementById('canvas2d');
-const ctx2d = canvas2d.getContext('2d');
-
-function resize2D() {
-  const rect = document.getElementById('viewportMain').getBoundingClientRect();
-  canvas2d.width = rect.width;
-  canvas2d.height = rect.height;
-  if (view2D.offsetX === 0 && view2D.offsetY === 0) {
-    view2D.offsetX = canvas2d.width / 2;
-    view2D.offsetY = canvas2d.height / 2 + 20;
-  }
-  draw2D();
-}
-
-function worldToScreen(wx, wz) {
-  return {
-    sx: view2D.offsetX + wx * view2D.scale,
-    sy: view2D.offsetY + wz * view2D.scale
-  };
-}
-
-function screenToWorld(sx, sy) {
-  return {
-    wx: (sx - view2D.offsetX) / view2D.scale,
-    wz: (sy - view2D.offsetY) / view2D.scale
-  };
-}
-
-function draw2D() {
-  const w = canvas2d.width;
-  const h = canvas2d.height;
-  ctx2d.clearRect(0, 0, w, h);
-
-  // Background Base
-  ctx2d.fillStyle = '#0f172a';
-  ctx2d.fillRect(0, 0, w, h);
-
-  // Layer 0: Satellite Backdrop (Esri or Uploaded Google Maps Image)
-  if (satState.visible && satState.image) {
-    ctx2d.save();
-    ctx2d.globalAlpha = satState.opacity;
-    const center = worldToScreen(0, 0);
-    ctx2d.translate(center.sx, center.sy);
-    ctx2d.rotate((satState.rotationDeg * Math.PI) / 180);
-    const drawW = satState.image.width * satState.metersPerPixel * view2D.scale;
-    const drawH = satState.image.height * satState.metersPerPixel * view2D.scale;
-    ctx2d.drawImage(satState.image, -drawW / 2, -drawH / 2, drawW, drawH);
-    ctx2d.restore();
-  }
-
-  // Layer 1: Contextual Roads & Canal (Soi Ek Udon + East Canal + Lake)
-  const hw = siteConfig.width / 2;
-  const hd = siteConfig.depth / 2;
-
-  // North Road (Soi Ek Udon)
-  const roadN = worldToScreen(-hw - 35, -hd - 12);
-  ctx2d.fillStyle = 'rgba(51, 65, 85, 0.78)';
-  ctx2d.fillRect(roadN.sx, roadN.sy, (siteConfig.width + 75) * view2D.scale, 10 * view2D.scale);
-
-  // Red Tile Sidewalk along North Gate
-  const swN = worldToScreen(-hw, -hd - 2.2);
-  ctx2d.fillStyle = '#b91c1c';
-  ctx2d.fillRect(swN.sx, swN.sy, siteConfig.width * view2D.scale, 2.2 * view2D.scale);
-
-  // West Side Road (Soi Ek Udon Branch)
-  const roadW = worldToScreen(-hw - 10, -hd - 12);
-  ctx2d.fillStyle = 'rgba(51, 65, 85, 0.78)';
-  ctx2d.fillRect(roadW.sx, roadW.sy, 8 * view2D.scale, (siteConfig.depth + 45) * view2D.scale);
-
-  // East Drainage Canal
-  const canalE = worldToScreen(hw + 1, -hd - 15);
-  ctx2d.fillStyle = 'rgba(14, 116, 144, 0.75)';
-  ctx2d.fillRect(canalE.sx, canalE.sy, 14 * view2D.scale, (siteConfig.depth + 50) * view2D.scale);
-
-  // Layer 2: 4-Sided Site Ground Polygon
-  const siteTL = worldToScreen(-hw, -hd);
-  ctx2d.fillStyle = satState.visible && satState.image ? 'rgba(226, 232, 240, 0.35)' : '#cbd5e1';
-  ctx2d.fillRect(siteTL.sx, siteTL.sy, siteConfig.width * view2D.scale, siteConfig.depth * view2D.scale);
-
-  // Grid Lines (1m minor, 5m major)
-  if (view2D.scale >= 4) {
-    const startW = screenToWorld(0, 0);
-    const endW = screenToWorld(w, h);
-    const x0 = Math.floor(startW.wx);
-    const x1 = Math.ceil(endW.wx);
-    const z0 = Math.floor(startW.wz);
-    const z1 = Math.ceil(endW.wz);
-
-    for (let gx = x0; gx <= x1; gx++) {
-      const s = worldToScreen(gx, 0);
-      ctx2d.strokeStyle = gx % 5 === 0 ? 'rgba(148, 163, 184, 0.28)' : 'rgba(148, 163, 184, 0.10)';
-      ctx2d.lineWidth = gx % 5 === 0 ? 1 : 0.5;
-      ctx2d.beginPath(); ctx2d.moveTo(s.sx, 0); ctx2d.lineTo(s.sx, h); ctx2d.stroke();
-    }
-    for (let gz = z0; gz <= z1; gz++) {
-      const s = worldToScreen(0, gz);
-      ctx2d.strokeStyle = gz % 5 === 0 ? 'rgba(148, 163, 184, 0.28)' : 'rgba(148, 163, 184, 0.10)';
-      ctx2d.lineWidth = gz % 5 === 0 ? 1 : 0.5;
-      ctx2d.beginPath(); ctx2d.moveTo(0, s.sy); ctx2d.lineTo(w, s.sy); ctx2d.stroke();
-    }
-  }
-
-  // Layer 3: Campus Objects
-  for (const obj of sceneObjects) {
-    const p = worldToScreen(obj.x, obj.z);
-    const pw = obj.w * view2D.scale;
-    const pd = obj.d * view2D.scale;
-
-    ctx2d.save();
-    ctx2d.fillStyle = obj.type === 'building' ? (obj.roofColor || '#8c4a3c') : obj.color;
-    ctx2d.fillRect(p.sx, p.sy, pw, pd);
-
-    // Architectural CAD Detail Overlays
-    if (obj.type === 'building') {
-      ctx2d.strokeStyle = '#451a03';
-      ctx2d.lineWidth = 1.5;
-      ctx2d.strokeRect(p.sx, p.sy, pw, pd);
-      // Hip roof ridge lines
-      ctx2d.beginPath();
-      ctx2d.moveTo(p.sx, p.sy); ctx2d.lineTo(p.sx + pw * 0.25, p.sy + pd * 0.5);
-      ctx2d.moveTo(p.sx, p.sy + pd); ctx2d.lineTo(p.sx + pw * 0.25, p.sy + pd * 0.5);
-      ctx2d.moveTo(p.sx + pw, p.sy); ctx2d.lineTo(p.sx + pw * 0.75, p.sy + pd * 0.5);
-      ctx2d.moveTo(p.sx + pw, p.sy + pd); ctx2d.lineTo(p.sx + pw * 0.75, p.sy + pd * 0.5);
-      ctx2d.moveTo(p.sx + pw * 0.25, p.sy + pd * 0.5); ctx2d.lineTo(p.sx + pw * 0.75, p.sy + pd * 0.5);
-      ctx2d.stroke();
-    } else if (obj.type === 'court') {
-      ctx2d.strokeStyle = '#ffffff';
-      ctx2d.lineWidth = 1.5;
-      ctx2d.strokeRect(p.sx + 2, p.sy + 2, pw - 4, pd - 4);
-      ctx2d.beginPath();
-      ctx2d.moveTo(p.sx + pw / 2, p.sy + 2);
-      ctx2d.lineTo(p.sx + pw / 2, p.sy + pd - 2);
-      ctx2d.stroke();
-    }
-
-    // Selection Highlight
-    if (obj.id === selectedId) {
-      ctx2d.strokeStyle = '#38bdf8';
-      ctx2d.lineWidth = 2.5;
-      ctx2d.setLineDash([5, 3]);
-      ctx2d.strokeRect(p.sx - 2, p.sy - 2, pw + 4, pd + 4);
-      ctx2d.setLineDash([]);
-    }
-
-    // Label
-    if (pw > 24 && pd > 12) {
-      ctx2d.fillStyle = '#ffffff';
-      ctx2d.font = 'bold 10px sans-serif';
-      ctx2d.fillText(`${obj.name} (${obj.w}×${obj.d}m)`, p.sx + 4, p.sy + 13);
-    }
-    ctx2d.restore();
-  }
-
-  // Layer 4: 4-Sided Perimeter Walls
-  drawPerimeter2D(hw, hd);
-
-  // Layer 5: Alignment Guides & Calibration Points
-  for (const g of alignmentGuides) {
-    ctx2d.strokeStyle = '#ec4899';
-    ctx2d.lineWidth = 1.5;
-    ctx2d.setLineDash([4, 4]);
-    ctx2d.beginPath();
-    if (g.type === 'v') {
-      const s = worldToScreen(g.pos, 0);
-      ctx2d.moveTo(s.sx, 0); ctx2d.lineTo(s.sx, h);
-    } else {
-      const s = worldToScreen(0, g.pos);
-      ctx2d.moveTo(0, s.sy); ctx2d.lineTo(w, s.sy);
-    }
-    ctx2d.stroke();
-    ctx2d.setLineDash([]);
-  }
-
-  // Draw Calibration Points if active
-  for (const cp of satState.calibPoints) {
-    const s = worldToScreen(cp.wx, cp.wz);
-    ctx2d.fillStyle = '#f59e0b';
-    ctx2d.beginPath(); ctx2d.arc(s.sx, s.sy, 6, 0, Math.PI * 2); ctx2d.fill();
-  }
-}
-
-function drawPerimeter2D(hw, hd) {
-  const corners = [
-    { x: -hw, z: -hd, type: siteConfig.north, nx: hw, nz: -hd },
-    { x: hw, z: -hd, type: siteConfig.east, nx: hw, nz: hd },
-    { x: hw, z: hd, type: siteConfig.south, nx: -hw, nz: hd },
-    { x: -hw, z: hd, type: siteConfig.west, nx: -hw, nz: -hd }
-  ];
-  for (const edge of corners) {
-    const p1 = worldToScreen(edge.x, edge.z);
-    const p2 = worldToScreen(edge.nx, edge.nz);
-    if (edge.type !== 'none') {
-      ctx2d.strokeStyle = edge.type === 'school_front' ? '#ef4444' : (edge.type === 'canal_wall' ? '#0284c7' : '#f8fafc');
-      ctx2d.lineWidth = 4;
-      ctx2d.beginPath(); ctx2d.moveTo(p1.sx, p1.sy); ctx2d.lineTo(p2.sx, p2.sy); ctx2d.stroke();
-    }
-    // Corner Pillar
-    ctx2d.fillStyle = '#fbbf24';
-    ctx2d.fillRect(p1.sx - 4, p1.sy - 4, 8, 8);
-  }
-}
-
-// 2D Mouse Events
-canvas2d.addEventListener('mousedown', (e) => {
-  const rect = canvas2d.getBoundingClientRect();
-  const sx = e.clientX - rect.left;
-  const sy = e.clientY - rect.top;
-  const world = screenToWorld(sx, sy);
-
-  // Handle 30m Scale Calibration Click
-  if (satState.calibrating) {
-    satState.calibPoints.push(world);
-    if (satState.calibPoints.length === 2) {
-      const p1 = satState.calibPoints[0];
-      const p2 = satState.calibPoints[1];
-      const distMetersCurrent = Math.hypot(p2.wx - p1.wx, p2.wz - p1.wz);
-      if (distMetersCurrent > 0.1) {
-        const factor = 30.0 / distMetersCurrent;
-        satState.metersPerPixel *= factor;
-      }
-      satState.calibrating = false;
-      satState.calibPoints = [];
-      document.getElementById('calibStatus').innerText = `ปรับสเกล 30 ม. สำเร็จ (${satState.metersPerPixel.toFixed(3)} ม./px)`;
-      showToast('เทียบสเกลแถบ 30 เมตรสำเร็จ!');
-      refreshAll();
-    } else {
-      document.getElementById('calibStatus').innerText = 'คลิกจุดปลายที่ 2 บนแถบระยะ 30 ม.';
-    }
-    draw2D();
-    return;
-  }
-
-  // Hit test objects (reverse order for top-most)
-  let hit = null;
-  for (let i = sceneObjects.length - 1; i >= 0; i--) {
-    const o = sceneObjects[i];
-    if (world.wx >= o.x && world.wx <= o.x + o.w && world.wz >= o.z && world.wz <= o.z + o.d) {
-      hit = o;
-      break;
-    }
-  }
-
-  if (hit && e.button === 0) {
-    selectedId = hit.id;
-    isDraggingObj = true;
-    dragStartMouse = world;
-    dragStartObjPos = { x: hit.x, z: hit.z };
-    preDragSnapshot = cloneState();
-    populateInspector(hit);
-    draw2D();
-  } else {
-    selectedId = null;
-    populateInspector(null);
-    isPanning2D = true;
-    dragStartMouse = { x: sx, y: sy };
-    draw2D();
-  }
+Object.assign(draw,{
+ slab(o){box(o.w,.1,o.d,mat(o.color),0,.08,0);},
+ turf(o){box(o.w,.1,o.d,tm('#57a336','grass',o.w/6,o.d/6),0,.08,0);},
+ court(o){draw.slab(o);const l=mat(0xffffff);[-1,0,1].forEach(i=>box(.12,.02,o.d-.6,l,i*(o.w/2-.3),.14,0));[-1,1].forEach(i=>box(o.w-.6,.02,.12,l,0,.14,i*(o.d/2-.3)));},
+ parking(o){draw.slab(o);for(let x=-o.w/2+.5;x<o.w/2;x+=2.6)box(.12,.02,o.d*.7,mat(0xffffff),x,.14,0);},
+ dome(o){const m=add(new T.CylinderGeometry(1,1,o.d,32,1,false,-Math.PI/2,Math.PI),mat(0xd5dde6,{metalness:.4,roughness:.35,side:T.DoubleSide}),0,2,0);m.rotation.x=-Math.PI/2;m.scale.set(o.w/2,1,o.h-2);
+  for(let z=-o.d/2;z<=o.d/2;z+=4)[-1,1].forEach(s=>box(.3,2,.3,mat(0x64748b),s*o.w/2,1,z));},
+ vegBed(o){box(o.w,o.h,o.d,tm('#8a5a2b','wood',1,4),0,o.h/2,0);const n=Math.floor(Math.max(o.w,o.d)*1.6),a=o.w>o.d;
+  for(let i=0;i<n;i++){const t=(i+.5)/n-.5;ball(Math.min(o.w,o.d)*.25,mat(i%5?0x3f8f2a:0x7cb342,{flatShading:true}),a?t*o.w:0,o.h+.15,a?0:t*o.d);}},
+ potRack(o){[0,1,2].forEach(k=>{const z=(k-1)*o.d/3,y=1.1-k*.35;box(o.w,.08,o.d/3,tm('#a8713d','wood',4,1),0,y,z);
+  for(let x=-o.w/2+.4;x<o.w/2;x+=.7)ball(.2,mat([0xec4899,0xf59e0b,0xa855f7][k]),x,y+.22,z);});},
+ gate(o){const c=mat(0xfef3c7);[-o.w/2+.7,0].forEach(x=>box(1.2,o.h,1.2,c,x,o.h/2,0));box(o.w/2-1,2.3,.15,mat(0x111827,{metalness:.7}),-o.w/4,1.15,0);
+  const cv=document.createElement('canvas');cv.width=512;cv.height=160;const g=cv.getContext('2d');g.fillStyle='#78350f';g.fillRect(0,0,512,160);g.fillStyle='#fcd34d';g.textAlign='center';g.font='bold 32px Tahoma';g.fillText('โรงเรียนเซนต์โยเซฟเมืองเอก',256,75);g.font='22px Tahoma';g.fillText('Saint Joseph Mueang Ake School',256,120);
+  const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;box(o.w/2,2.8,.5,mat(0xffffff,{map:t}),o.w/4+.3,1.4,0);}
 });
+const K={building:['อาคารเรียน',20,12,8.5],dome:['โดมกีฬา',16,14,7.5],gate:['ซุ้มประตู',14,3,5],court:['สนามบาส',24,14,.1,'#15803d'],parking:['ลานจอดรถ',16,12,.1,'#64748b'],
+turf:['หญ้าเทียม',12,3,.1],vegBed:['แปลงผัก',1.5,8,.45],potRack:['ชั้นกระถาง',8,1.2,1.2],greenhouse:['โรงเรือน',6,5,3.2],tree:['ต้นไม้ใหญ่',5,5,7],palm:['ต้นปาล์ม',3,3,4.5],
+hedge:['รั้วพุ่มไม้',12,1,1],pond:['บ่อน้ำ',10,6,.3],bridge:['สะพานแดง',2.4,9,1.3],house:['บ้านสวน',10,11,5],carport:['ที่จอดรถระแนง',4,7,2.7]};
+let uid=0, S, hist=[], at=-1, sel=null;
+const mk=(type,x,z,w,d)=>{const k=K[type];return{id:'o'+Date.now()+'_'+uid++,type,x,z,w:w||k[1],d:d||k[2],h:k[3],color:k[4],r:0}};
+const L=a=>a.map(p=>mk(...p));
+const school=()=>({W:76,D:68,wall:true,o:L([['building',6,-18,14,34],['building',-14,2,20,14],['dome',6,18],['court',-28,-22],['parking',-34,2,16,26],
+ ['turf',20,-18,4,32],['vegBed',20,-16,1.5,28],['potRack',23,-3,28,1.2],['greenhouse',20,-25,4,4],['turf',-14,16,20,4],['vegBed',-13,17,18,1.5],['gate',-6,-34],['tree',-32,-31],['tree',-24,-31],['tree',-35,-9]])});
+function home(){const a=[['house',8,-10],['carport',13,6],['pond',-18,2,13,7],['pond',-3,1,9,5],['bridge',-6,0],['greenhouse',-20,-15,9,8],['hedge',-22,14,34,1],['hedge',-22,-18,42,1],['hedge',-23,-18,1,33],['hedge',20,-18,1,33]];
+ for(let i=0;i<6;i++)a.push(['vegBed',-8+i*1.8,-12,1,7]);for(let i=0;i<9;i++)a.push(['palm',-10+i*3.4,-17]);
+ [[-21,9],[-12,10],[0,8],[5,-3]].forEach(p=>a.push(['palm',...p]));[[23,-16],[-29,-6],[23,8]].forEach(p=>a.push(['tree',...p]));return{W:48,D:38,wall:false,o:L(a)}}
 
-canvas2d.addEventListener('mousemove', (e) => {
-  const rect = canvas2d.getBoundingClientRect();
-  const sx = e.clientX - rect.left;
-  const sy = e.clientY - rect.top;
+const view=document.getElementById('view'), scene=new T.Scene(), cam=new T.PerspectiveCamera(45,1,.5,1000), R=new T.WebGLRenderer({antialias:true});
+scene.background=new T.Color(0xcfe8f5); R.setPixelRatio(Math.min(devicePixelRatio,2)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap; R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping;
+view.prepend(R.domElement);
+scene.add(new T.HemisphereLight(0xffffff,0x4a6b3a,.7));
+const sun=new T.DirectionalLight(0xffe9c4,1.5); sun.position.set(40,70,30); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0005;
+Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,far:200}); scene.add(sun);
+const world=new T.Group(); scene.add(world);
+const ctl=new T.OrbitControls(cam,R.domElement); ctl.maxPolarAngle=1.5;
 
-  if (isDraggingObj && selectedId) {
-    const obj = sceneObjects.find(o => o.id === selectedId);
-    if (!obj) return;
-    const world = screenToWorld(sx, sy);
-    const rawX = dragStartObjPos.x + (world.wx - dragStartMouse.wx);
-    const rawZ = dragStartObjPos.z + (world.wz - dragStartMouse.wz);
-    const snapped = applySmartSnap(obj, rawX, rawZ);
-    obj.x = snapped.x;
-    obj.z = snapped.z;
-    populateInspector(obj);
-    draw2D();
-  } else if (isPanning2D) {
-    view2D.offsetX += sx - dragStartMouse.x;
-    view2D.offsetY += sy - dragStartMouse.y;
-    dragStartMouse = { x: sx, y: sy };
-    draw2D();
-  }
-});
-
-window.addEventListener('mouseup', () => {
-  if (isDraggingObj) {
-    isDraggingObj = false;
-    alignmentGuides = [];
-    if (preDragSnapshot && preDragSnapshot !== cloneState()) {
-      pushHistory();
-      updateBOQ();
-    }
-    draw2D();
-  }
-  isPanning2D = false;
-});
-
-canvas2d.addEventListener('wheel', (e) => {
-  e.preventDefault();
-  const factor = e.deltaY < 0 ? 1.12 : 0.89;
-  view2D.scale = Math.max(2, Math.min(45, view2D.scale * factor));
-  draw2D();
-}, { passive: false });
-
-// ============================================================================
-// 4. REAL-WORLD SATELLITE TILE STITCHER (ESRI WORLD IMAGERY) & UPLOAD
-// ============================================================================
-function latLngToTile(lat, lng, zoom) {
-  const n = Math.pow(2, zoom);
-  const x = Math.floor(((lng + 180) / 360) * n);
-  const latRad = (lat * Math.PI) / 180;
-  const y = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n);
-  return { x, y };
+function group(x,z){const g=new T.Group();g.position.set(x,0,z);world.add(g);campusGroup3d=g;return g}
+function render3(){
+ world.traverse(m=>{if(m.isMesh){m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()}});
+ world.clear(); group(0,0);
+ box(300,.1,300,tm('#4f8a2c','grass',50,50),0,-.07,0);
+ box(S.W+30,.06,8,mat(0x555b66),0,0,S.D/2+6);
+ if(S.wall){const m=mat(0xf1f1ec);[-1,1].forEach(s=>{box(.35,2.4,S.D,m,s*S.W/2,1.2,0);if(s<0)box(S.W,2.4,.35,m,0,1.2,-S.D/2);});}
+ S.o.forEach(o=>{const g=group(o.x+o.w/2,o.z+o.d/2);g.rotation.y=-o.r*Math.PI/2;g.userData.id=o.id;
+  (draw[o.type])({...o,x:-o.w/2,z:-o.d/2},0,0);
+  if(o.id===sel)add(new T.BoxGeometry(o.w,.05,o.d),new T.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:.55}),0,.2,0);});
+ world.traverse(m=>{if(m.isMesh&&!m.material.transparent){m.receiveShadow=true;m.castShadow=m.position.y>.2;}});
+ const cur=S.o.find(o=>o.id===sel);
+ document.getElementById('sel').style.display=cur?'flex':'none';
+ if(cur)document.getElementById('name').textContent=K[cur.type][0];
+ const area=t=>S.o.filter(o=>t.includes(o.type)).reduce((s,o)=>s+o.w*o.d,0).toFixed(0);
+ document.getElementById('info').textContent=`อาคาร ${area(['building','dome','house'])} ตร.ม. | แปลงผัก ${area(['vegBed','potRack','greenhouse'])} ตร.ม.`;
 }
-
-function loadEsriSatellite() {
-  const lat = parseFloat(document.getElementById('satLat').value) || 13.9635;
-  const lng = parseFloat(document.getElementById('satLng').value) || 100.5915;
-  const zoom = parseInt(document.getElementById('satZoom').value) || 18;
-  const centerTile = latLngToTile(lat, lng, zoom);
-
-  // Stitch a 3x3 grid of 256x256 Esri World Imagery tiles (768x768 px)
-  const stitchCanvas = document.createElement('canvas');
-  stitchCanvas.width = 768;
-  stitchCanvas.height = 768;
-  const sCtx = stitchCanvas.getContext('2d');
-
-  // Ground resolution at latitude (meters/pixel)
-  const metersPerPx = (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom);
-  satState.metersPerPixel = metersPerPx;
-
-  let loadedCount = 0;
-  for (let dx = -1; dx <= 1; dx++) {
-    for (let dy = -1; dy <= 1; dy++) {
-      const tx = centerTile.x + dx;
-      const ty = centerTile.y + dy;
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        sCtx.drawImage(img, (dx + 1) * 256, (dy + 1) * 256);
-        loadedCount++;
-        if (loadedCount === 9) {
-          satState.image = stitchCanvas;
-          document.getElementById('calibStatus').innerText = `Esri ซูม ${zoom} (${metersPerPx.toFixed(2)} ม./px)`;
-          showToast('โหลดภาพดาวเทียมจริงสำเร็จ!');
-          refreshAll();
-        }
-      };
-      img.onerror = () => {
-        loadedCount++;
-        if (loadedCount === 9) refreshAll();
-      };
-      img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${tx}`;
-    }
-  }
-}
-
-function handleCustomSatUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      satState.image = img;
-      satState.metersPerPixel = 0.25;
-      showToast('อัปโหลดภาพ Google Maps สำเร็จ กดปุ่มเทียบสเกล 30 ม. ต่อได้');
-      refreshAll();
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function startScaleCalibration() {
-  if (!satState.image) {
-    showToast('กรุณาโหลดหรืออัปโหลดภาพดาวเทียมก่อน');
-    return;
-  }
-  satState.calibrating = true;
-  satState.calibPoints = [];
-  setMode('2d');
-  document.getElementById('calibStatus').innerText = 'คลิกจุดปลายที่ 1 บนแถบระยะ 30 ม. ในแผนที่';
-  showToast('คลิกจุดเริ่ม และจุดสิ้นสุด ของแถบระยะ 30 เมตร');
-}
-
-function toggleSatelliteLayer() {
-  satState.visible = document.getElementById('chkShowSat').checked;
-  refreshAll();
-}
-
-function updateSatTransform() {
-  satState.rotationDeg = parseFloat(document.getElementById('satRotation').value) || 0;
-  satState.opacity = (parseFloat(document.getElementById('satOpacity').value) || 85) / 100;
-  refreshAll();
-}
-
-// ============================================================================
-// 5. THREE.JS 3D ENGINE (SATELLITE 3D, WALL FARM & GOOGLE STREET VIEW)
-// ============================================================================
-let renderer3d, scene3d, camera3d, controls3d, campusGroup3d;
-let is3DInitialized = false;
-
-function init3D() {
-  const container = document.getElementById('container3d');
-  const rect = document.getElementById('viewportMain').getBoundingClientRect();
-
-  scene3d = new THREE.Scene();
-  scene3d.background = new THREE.Color(0xbae6fd);
-  scene3d.fog = new THREE.FogExp2(0xbae6fd, 0.0022);
-
-  camera3d = new THREE.PerspectiveCamera(50, rect.width / rect.height, 0.2, 1200);
-  camera3d.position.set(-45, 58, -68);
-
-  renderer3d = new THREE.WebGLRenderer({ antialias: true });
-  renderer3d.setSize(rect.width, rect.height);
-  renderer3d.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer3d.shadowMap.enabled = true;
-  renderer3d.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer3d.outputEncoding = THREE.sRGBEncoding;
-  container.appendChild(renderer3d.domElement);
-
-  controls3d = new THREE.OrbitControls(camera3d, renderer3d.domElement);
-  controls3d.enableDamping = true;
-  controls3d.dampingFactor = 0.07;
-  controls3d.maxPolarAngle = Math.PI / 2 - 0.02;
-  if (controls3d.listenToKeyEvents) controls3d.listenToKeyEvents(window);
-
-  // Sun & Hemisphere Lighting
-  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x475569, 0.72);
-  scene3d.add(hemiLight);
-
-  const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
-  dirLight.position.set(55, 85, -45);
-  dirLight.castShadow = true;
-  dirLight.shadow.mapSize.width = 2048;
-  dirLight.shadow.mapSize.height = 2048;
-  dirLight.shadow.camera.near = 10;
-  dirLight.shadow.camera.far = 250;
-  const d = 80;
-  dirLight.shadow.camera.left = -d;
-  dirLight.shadow.camera.right = d;
-  dirLight.shadow.camera.top = d;
-  dirLight.shadow.camera.bottom = -d;
-  scene3d.add(dirLight);
-
-  campusGroup3d = new THREE.Group();
-  scene3d.add(campusGroup3d);
-
-  is3DInitialized = true;
-  build3DScene();
-  animate3D();
-}
-
-function makeTextTexture(text, bgColor, textColor, width = 512, height = 128, subtext = '') {
-  const c = document.createElement('canvas');
-  c.width = width; c.height = height;
-  const g = c.getContext('2d');
-  g.fillStyle = bgColor;
-  g.fillRect(0, 0, width, height);
-  g.strokeStyle = '#fbbf24';
-  g.lineWidth = 6;
-  g.strokeRect(4, 4, width - 8, height - 8);
-  g.fillStyle = textColor;
-  g.font = 'bold 34px sans-serif';
-  g.textAlign = 'center';
-  g.fillText(text, width / 2, subtext ? height * 0.46 : height * 0.6);
-  if (subtext) {
-    g.font = 'bold 22px sans-serif';
-    g.fillText(subtext, width / 2, height * 0.8);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.encoding = THREE.sRGBEncoding;
-  return tex;
-}
-
-function build3DScene() {
-  if (!is3DInitialized) return;
-  while (campusGroup3d.children.length > 0) {
-    campusGroup3d.remove(campusGroup3d.children[0]);
-  }
-
-  const hw = siteConfig.width / 2;
-  const hd = siteConfig.depth / 2;
-
-  // 1. Satellite Ground Plane (y = -0.04)
-  if (satState.visible && satState.image) {
-    const satTex = new THREE.CanvasTexture(satState.image);
-    satTex.encoding = THREE.sRGBEncoding;
-    satTex.anisotropy = renderer3d.capabilities.getMaxAnisotropy();
-    const wM = satState.image.width * satState.metersPerPixel;
-    const hM = satState.image.height * satState.metersPerPixel;
-    const satGeo = new THREE.PlaneGeometry(wM, hM);
-    const satMat = new THREE.MeshBasicMaterial({ map: satTex, transparent: true, opacity: satState.opacity });
-    const satMesh = new THREE.Mesh(satGeo, satMat);
-    satMesh.rotation.x = -Math.PI / 2;
-    satMesh.rotation.z = -(satState.rotationDeg * Math.PI) / 180;
-    satMesh.position.y = -0.04;
-    campusGroup3d.add(satMesh);
-  } else {
-    const baseEarth = new THREE.Mesh(
-      new THREE.PlaneGeometry(500, 500),
-      new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.9 })
-    );
-    baseEarth.rotation.x = -Math.PI / 2;
-    baseEarth.position.y = -0.05;
-    campusGroup3d.add(baseEarth);
-  }
-
-  // 2. Contextual Soi Ek Udon Road, Red Sidewalk & East Canal
-  const roadMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
-  const northRoad = new THREE.Mesh(new THREE.BoxGeometry(siteConfig.width + 70, 0.08, 10), roadMat);
-  northRoad.position.set(0, 0.0, -hd - 7.2);
-  northRoad.receiveShadow = true;
-  campusGroup3d.add(northRoad);
-
-  // Road Text "เอกอุดร"
-  const roadLabelTex = makeTextTexture('เอกอุดร', '#475569', '#f8fafc', 512, 128);
-  const roadLabelMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(12, 3),
-    new THREE.MeshBasicMaterial({ map: roadLabelTex })
-  );
-  roadLabelMesh.rotation.x = -Math.PI / 2;
-  roadLabelMesh.position.set(8, 0.05, -hd - 7.2);
-  campusGroup3d.add(roadLabelMesh);
-
-  // Red Tile Sidewalk
-  const sidewalk = new THREE.Mesh(
-    new THREE.BoxGeometry(siteConfig.width + 2, 0.16, 2.2),
-    new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.7 })
-  );
-  sidewalk.position.set(0, 0.08, -hd - 1.1);
-  sidewalk.receiveShadow = true;
-  campusGroup3d.add(sidewalk);
-
-  // East Drainage Canal
-  const canalWater = new THREE.Mesh(
-    new THREE.BoxGeometry(14, 0.1, siteConfig.depth + 50),
-    new THREE.MeshStandardMaterial({ color: 0x0e7490, roughness: 0.25, metalness: 0.3 })
-  );
-  canalWater.position.set(hw + 8, -0.01, 0);
-  campusGroup3d.add(canalWater);
-
-  // 3. 4-Sided Closed Campus Ground Slab (y = 0.02)
-  const siteSlab = new THREE.Mesh(
-    new THREE.BoxGeometry(siteConfig.width, 0.06, siteConfig.depth),
-    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 })
-  );
-  siteSlab.position.set(0, 0.01, 0);
-  siteSlab.receiveShadow = true;
-  campusGroup3d.add(siteSlab);
-
-  // 4. 4-Sided Perimeter Walls + Corner Pillars
-  buildPerimeter3D(hw, hd);
-
-  // 5. Render All Campus Objects in 3D
-  for (const obj of sceneObjects) {
-    const cx = obj.x + obj.w / 2;
-    const cz = obj.z + obj.d / 2;
-
-    if (obj.type === 'building') {
-      // Cream Stucco Walls
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(obj.w, obj.h * 0.72, obj.d),
-        new THREE.MeshStandardMaterial({ color: obj.color || 0xf5efe6, roughness: 0.8 })
-      );
-      body.position.set(cx, (obj.h * 0.72) / 2, cz);
-      body.castShadow = true; body.receiveShadow = true;
-      campusGroup3d.add(body);
-
-      // Hip Roof (4-sided pyramid/cone)
-      const roofH = obj.h * 0.28;
-      const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(Math.max(obj.w, obj.d) * 0.72, roofH, 4),
-        new THREE.MeshStandardMaterial({ color: obj.roofColor || 0x8c4a3c, roughness: 0.65 })
-      );
-      roof.rotation.y = Math.PI / 4;
-      roof.scale.set(obj.w / Math.max(obj.w, obj.d), 1, obj.d / Math.max(obj.w, obj.d));
-      roof.position.set(cx, obj.h * 0.72 + roofH / 2, cz);
-      roof.castShadow = true;
-      campusGroup3d.add(roof);
-
-      // Classroom Windows Strip
-      const winBand = new THREE.Mesh(
-        new THREE.BoxGeometry(obj.w + 0.12, 1.3, obj.d + 0.12),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.2, metalness: 0.6 })
-      );
-      winBand.position.set(cx, 1.8, cz);
-      campusGroup3d.add(winBand);
-
-    } else if (obj.type === 'dome') {
-      const domeGeo = new THREE.CylinderGeometry(obj.w / 2, obj.w / 2, obj.d, 20, 1, false, 0, Math.PI);
-      const dome = new THREE.Mesh(
-        domeGeo,
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 })
-      );
-      dome.rotation.z = Math.PI / 2;
-      dome.rotation.y = Math.PI / 2;
-      dome.position.set(cx, 2.5, cz);
-      dome.castShadow = true;
-      campusGroup3d.add(dome);
-
-    } else if (obj.type === 'gate') {
-      // Saint Joseph Mueang-Ake Signature Twin-Pillar Gate + Sign Wall
-      const pillarMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.6 });
-      const pLeft = new THREE.Mesh(new THREE.BoxGeometry(1.4, obj.h * 0.75, 1.4), pillarMat);
-      pLeft.position.set(obj.x + 1.2, (obj.h * 0.75) / 2, cz);
-      pLeft.castShadow = true;
-      campusGroup3d.add(pLeft);
-
-      // Decorative Iron Crown on Pillar
-      const crown = new THREE.Mesh(
-        new THREE.ConeGeometry(1.1, 1.3, 4),
-        new THREE.MeshStandardMaterial({ color: 0x334155, wireframe: true })
-      );
-      crown.rotation.y = Math.PI / 4;
-      crown.position.set(obj.x + 1.2, obj.h * 0.75 + 0.65, cz);
-      campusGroup3d.add(crown);
-
-      // Wrought Iron Sliding Gate
-      const ironGate = new THREE.Mesh(
-        new THREE.BoxGeometry(obj.w * 0.48, 2.3, 0.15),
-        new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7, roughness: 0.3 })
-      );
-      ironGate.position.set(obj.x + obj.w * 0.32, 1.15, cz);
-      campusGroup3d.add(ironGate);
-
-      // Gold Trim on Gate
-      const goldTrim = new THREE.Mesh(
-        new THREE.BoxGeometry(obj.w * 0.48, 0.15, 0.18),
-        new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.8 })
-      );
-      goldTrim.position.set(obj.x + obj.w * 0.32, 2.3, cz);
-      campusGroup3d.add(goldTrim);
-
-      // School Sign Wall (Reddish-brown + Gold Thai/English Text)
-      const signTex = makeTextTexture('โรงเรียนเซนต์โยเซฟเมืองเอก', '#78350f', '#fcd34d', 512, 160, 'Saint Joseph Mueang Ake School');
-      const signWall = new THREE.Mesh(
-        new THREE.BoxGeometry(obj.w * 0.46, 2.8, 0.6),
-        new THREE.MeshStandardMaterial({ map: signTex })
-      );
-      signWall.position.set(obj.x + obj.w * 0.76, 1.4, cz);
-      signWall.castShadow = true;
-      campusGroup3d.add(signWall);
-
-      // Orange Traffic Cones at Entrance
-      const coneGeo = new THREE.ConeGeometry(0.22, 0.65, 12);
-      const coneMat = new THREE.MeshStandardMaterial({ color: 0xf97316 });
-      const cone1 = new THREE.Mesh(coneGeo, coneMat);
-      cone1.position.set(obj.x + 1.5, 0.35, cz - 1.2);
-      campusGroup3d.add(cone1);
-
-    } else if (obj.type === 'vegBed') {
-      // Raised Wooden Bed + Soil + Plants + Yellow Vegetable Signs
-      const woodBox = new THREE.Mesh(
-        new THREE.BoxGeometry(obj.w, obj.h, obj.d),
-        new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 })
-      );
-      woodBox.position.set(cx, obj.h / 2 + 0.04, cz);
-      woodBox.castShadow = true;
-      campusGroup3d.add(woodBox);
-
-      const soil = new THREE.Mesh(
-        new THREE.BoxGeometry(obj.w - 0.15, 0.08, obj.d - 0.15),
-        new THREE.MeshStandardMaterial({ color: 0x292524 })
-      );
-      soil.position.set(cx, obj.h + 0.03, cz);
-      campusGroup3d.add(soil);
-
-      // Crops & Yellow Signs
-      const count = Math.max(3, Math.floor(Math.max(obj.w, obj.d) / 1.5));
-      for (let i = 0; i < count; i++) {
-        const t = (i + 0.5) / count - 0.5;
-        const px = obj.w >= obj.d ? cx + t * (obj.w - 1) : cx;
-        const pz = obj.d > obj.w ? cz + t * (obj.d - 1) : cz;
-        const bush = new THREE.Mesh(
-          new THREE.DodecahedronGeometry(0.32),
-          new THREE.MeshStandardMaterial({ color: 0x15803d })
-        );
-        bush.position.set(px, obj.h + 0.32, pz);
-        campusGroup3d.add(bush);
-
-        if (i % 3 === 0) {
-          const sign = new THREE.Mesh(
-            new THREE.BoxGeometry(0.35, 0.25, 0.04),
-            new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-          );
-          sign.position.set(px, obj.h + 0.55, pz);
-          campusGroup3d.add(sign);
-        }
-      }
-
-    } else if (obj.type === 'potRack') {
-      // 3-Tier Wooden Flower Pot Rack
-      const rack = new THREE.Mesh(
-        new THREE.BoxGeometry(obj.w, obj.h, obj.d),
-        new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 })
-      );
-      rack.position.set(cx, obj.h / 2 + 0.04, cz);
-      rack.castShadow = true;
-      campusGroup3d.add(rack);
-
-      const potsCount = Math.max(4, Math.floor(Math.max(obj.w, obj.d) / 0.8));
-      for (let i = 0; i < potsCount; i++) {
-        const t = (i + 0.5) / potsCount - 0.5;
-        const px = obj.w >= obj.d ? cx + t * (obj.w - 0.6) : cx;
-        const pz = obj.d > obj.w ? cz + t * (obj.d - 0.6) : cz;
-        const flower = new THREE.Mesh(
-          new THREE.SphereGeometry(0.22, 8, 8),
-          new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xec4899 : 0xa855f7 })
-        );
-        flower.position.set(px, obj.h + 0.18, pz);
-        campusGroup3d.add(flower);
-      }
-
-    } else if (obj.type === 'greenhouse') {
-      const gh = new THREE.Mesh(
-        new THREE.BoxGeometry(obj.w, obj.h, obj.d),
-        new THREE.MeshStandardMaterial({ color: 0x16a34a, transparent: true, opacity: 0.65 })
-      );
-      gh.position.set(cx, obj.h / 2 + 0.04, cz);
-      campusGroup3d.add(gh);
-
-    } else if (obj.type === 'tree') {
-      const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.25, 0.35, obj.h * 0.4, 8),
-        new THREE.MeshStandardMaterial({ color: 0x78350f })
-      );
-      trunk.position.set(cx, obj.h * 0.2, cz);
-      campusGroup3d.add(trunk);
-
-      const crown = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(obj.w * 0.55),
-        new THREE.MeshStandardMaterial({ color: obj.color || 0x166534, roughness: 0.85 })
-      );
-      crown.position.set(cx, obj.h * 0.65, cz);
-      crown.castShadow = true;
-      campusGroup3d.add(crown);
-
-    } else {
-      // Turf, Court, Parking Slab
-      const slab = new THREE.Mesh(
-        new THREE.BoxGeometry(obj.w, obj.h, obj.d),
-        new THREE.MeshStandardMaterial({ color: obj.color || 0x22c55e, roughness: 0.8 })
-      );
-      slab.position.set(cx, obj.h / 2 + 0.03, cz);
-      slab.receiveShadow = true;
-      campusGroup3d.add(slab);
-    }
-  }
-}
-
-function buildPerimeter3D(hw, hd) {
-  const wh = siteConfig.wallHeight;
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
-  const pillarMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
-
-  const sides = [
-    { type: siteConfig.north, w: siteConfig.width, d: 0.35, x: 0, z: -hd },
-    { type: siteConfig.south, w: siteConfig.width, d: 0.35, x: 0, z: hd },
-    { type: siteConfig.east, w: 0.35, d: siteConfig.depth, x: hw, z: 0 },
-    { type: siteConfig.west, w: 0.35, d: siteConfig.depth, x: -hw, z: 0 }
-  ];
-
-  for (const s of sides) {
-    if (s.type === 'none') continue;
-    const h = s.type === 'canal_wall' ? wh * 0.65 : wh;
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(s.w, h, s.d), wallMat);
-    mesh.position.set(s.x, h / 2, s.z);
-    mesh.castShadow = true; mesh.receiveShadow = true;
-    campusGroup3d.add(mesh);
-  }
-
-  // 4 Corner Pillars connecting all walls seamlessly
-  const cornerPts = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
-  for (const [px, pz] of cornerPts) {
-    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.65, wh + 0.3, 0.65), pillarMat);
-    pillar.position.set(px, (wh + 0.3) / 2, pz);
-    pillar.castShadow = true;
-    campusGroup3d.add(pillar);
-  }
-}
-
-function animate3D() {
-  requestAnimationFrame(animate3D);
-  if (currentMode === '3d' && is3DInitialized) {
-    controls3d.update();
-    renderer3d.render(scene3d, camera3d);
-    drawMinimap();
-  }
-}
-
-// ============================================================================
-// 6. CAMERA PRESETS & FULL ARROW KEY / WASD / Q-E NAVIGATION
-// ============================================================================
-function setCameraPreset(preset, btnEl) {
-  if (!is3DInitialized) return;
-  document.querySelectorAll('#cameraBar3D button').forEach(b => b.classList.remove('active'));
-  if (btnEl) btnEl.classList.add('active');
-
-  const svHud = document.getElementById('streetViewHud');
-  svHud.style.display = 'none';
-
-  if (preset === 'satellite') {
-    camera3d.fov = 48;
-    camera3d.position.set(-45, 62, -68);
-    controls3d.target.set(0, 0, 0);
-  } else if (preset === 'farmCorner') {
-    camera3d.fov = 52;
-    camera3d.position.set(28, 12, 24);
-    controls3d.target.set(10, 2, 4);
-  } else if (preset === 'walkway') {
-    camera3d.fov = 60;
-    camera3d.position.set(21.5, 1.7, 12);
-    controls3d.target.set(21.5, 1.5, -15);
-  } else if (preset === 'streetView') {
-    camera3d.fov = 68;
-    camera3d.position.set(-8, 1.75, -41.5);
-    controls3d.target.set(2, 2.2, -33);
-    svHud.style.display = 'block';
-  }
-  camera3d.updateProjectionMatrix();
-  controls3d.update();
-}
-
-// Keyboard Arrow Up/Down/Left/Right + WASD + Q/E Handler
-window.addEventListener('keydown', (e) => {
-  // Undo / Redo shortcuts
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
-
-  // Ignore movement keys if typing inside an input
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-
-  if (currentMode === '2d') {
-    const panStep = 25;
-    if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') { e.preventDefault(); view2D.offsetY += panStep; draw2D(); }
-    if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') { e.preventDefault(); view2D.offsetY -= panStep; draw2D(); }
-    if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') { e.preventDefault(); view2D.offsetX += panStep; draw2D(); }
-    if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') { e.preventDefault(); view2D.offsetX -= panStep; draw2D(); }
-    return;
-  }
-
-  if (currentMode === '3d' && is3DInitialized) {
-    const moveSpeed = 1.8;
-    const forward = new THREE.Vector3();
-    camera3d.getWorldDirection(forward);
-    forward.y = 0;
-    if (forward.lengthSq() < 0.0001) forward.set(0, 0, -1);
-    forward.normalize();
-
-    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-
-    switch (e.key) {
-      case 'ArrowUp':
-      case 'w':
-      case 'W':
-        e.preventDefault();
-        camera3d.position.addScaledVector(forward, moveSpeed);
-        controls3d.target.addScaledVector(forward, moveSpeed);
-        break;
-      case 'ArrowDown':
-      case 's':
-      case 'S':
-        e.preventDefault();
-        camera3d.position.addScaledVector(forward, -moveSpeed);
-        controls3d.target.addScaledVector(forward, -moveSpeed);
-        break;
-      case 'ArrowLeft':
-      case 'a':
-      case 'A':
-        e.preventDefault();
-        camera3d.position.addScaledVector(right, -moveSpeed);
-        controls3d.target.addScaledVector(right, -moveSpeed);
-        break;
-      case 'ArrowRight':
-      case 'd':
-      case 'D':
-        e.preventDefault();
-        camera3d.position.addScaledVector(right, moveSpeed);
-        controls3d.target.addScaledVector(right, moveSpeed);
-        break;
-      case 'q':
-      case 'Q':
-        e.preventDefault();
-        camera3d.position.y = Math.max(1.2, camera3d.position.y - 1.2);
-        break;
-      case 'e':
-      case 'E':
-        e.preventDefault();
-        camera3d.position.y += 1.2;
-        break;
-    }
-    controls3d.update();
-  }
-});
-
-// 2D Minimap in 3D Mode
-function drawMinimap() {
-  const mc = document.getElementById('minimapCanvas');
-  const mctx = mc.getContext('2d');
-  mctx.clearRect(0, 0, 170, 170);
-  mctx.fillStyle = '#0f172a';
-  mctx.fillRect(0, 0, 170, 170);
-
-  const scale = 1.5;
-  const cx = 85, cy = 85;
-  mctx.fillStyle = '#475569';
-  mctx.fillRect(cx - (siteConfig.width * scale) / 2, cy - (siteConfig.depth * scale) / 2, siteConfig.width * scale, siteConfig.depth * scale);
-
-  for (const o of sceneObjects) {
-    mctx.fillStyle = o.type === 'building' ? '#f87171' : '#34d399';
-    mctx.fillRect(cx + o.x * scale, cy + o.z * scale, o.w * scale, o.d * scale);
-  }
-
-  // Camera Position & Direction Cone
-  const camX = cx + camera3d.position.x * scale;
-  const camZ = cy + camera3d.position.z * scale;
-  const dir = new THREE.Vector3();
-  camera3d.getWorldDirection(dir);
-  const angle = Math.atan2(dir.z, dir.x);
-
-  mctx.save();
-  mctx.translate(camX, camZ);
-  mctx.rotate(angle);
-  mctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
-  mctx.beginPath(); mctx.moveTo(0, 0); mctx.arc(0, 0, 22, -0.45, 0.45); mctx.closePath(); mctx.fill();
-  mctx.fillStyle = '#38bdf8';
-  mctx.beginPath(); mctx.arc(0, 0, 4, 0, Math.PI * 2); mctx.fill();
-  mctx.restore();
-}
-
-// ============================================================================
-// 7. UI ACTIONS, INSPECTOR & BOQ
-// ============================================================================
-function setMode(mode) {
-  currentMode = mode;
-  document.getElementById('btnMode2D').classList.toggle('active', mode === '2d');
-  document.getElementById('btnMode3D').classList.toggle('active', mode === '3d');
-  document.getElementById('canvas2d').style.display = mode === '2d' ? 'block' : 'none';
-  document.getElementById('container3d').style.display = mode === '3d' ? 'block' : 'none';
-  document.getElementById('cameraBar3D').style.display = mode === '3d' ? 'flex' : 'none';
-  document.getElementById('minimapBox').style.display = mode === '3d' ? 'block' : 'none';
-  if (mode !== '3d') document.getElementById('streetViewHud').style.display = 'none';
-
-  if (mode === '3d') {
-    if (!is3DInitialized) init3D();
-    else {
-      const rect = document.getElementById('viewportMain').getBoundingClientRect();
-      camera3d.aspect = rect.width / rect.height;
-      camera3d.updateProjectionMatrix();
-      renderer3d.setSize(rect.width, rect.height);
-      build3DScene();
-    }
-  } else {
-    resize2D();
-  }
-}
-
-function switchTab(tabId, btn) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById(tabId).classList.add('active');
-}
-
-function addObject(type) {
-  const presets = {
-    building: { name: 'อาคารเรียนใหม่', w: 20, d: 12, h: 8.5, color: '#f5efe6', roofColor: '#8c4a3c' },
-    dome: { name: 'โดมหลังคาโค้ง', w: 24, d: 16, h: 7.5, color: '#cbd5e1', roofColor: '#94a3b8' },
-    gate: { name: 'ซุ้มประตูโรงเรียน', w: 12, d: 3, h: 5.2, color: '#fde68a' },
-    court: { name: 'สนามกีฬาอเนกประสงค์', w: 28, d: 15, h: 0.08, color: '#15803d' },
-    vegBed: { name: 'แปลงผักยกสูง+ป้าย', w: 10, d: 1.5, h: 0.45, color: '#92400e' },
-    potRack: { name: 'ชั้นกระถาง 3 ชั้น', w: 10, d: 1.0, h: 1.3, color: '#d97706' },
-    greenhouse: { name: 'เรือนเพาะชำเขียว', w: 4, d: 3, h: 2.3, color: '#16a34a' },
-    turf: { name: 'ทางเดินหญ้าเทียม', w: 12, d: 3, h: 0.05, color: '#22c55e' },
-    parking: { name: 'ลานจอดรถตีเส้น', w: 16, d: 10, h: 0.06, color: '#64748b' },
-    tree: { name: 'ต้นไม้ใหญ่', w: 4, d: 4, h: 6.5, color: '#166534' }
-  };
-  const p = presets[type];
-  const obj = {
-    id: 'obj_' + Date.now(),
-    type,
-    name: p.name,
-    x: snapCoord(-p.w / 2),
-    z: snapCoord(-p.d / 2),
-    w: p.w,
-    d: p.d,
-    h: p.h,
-    color: p.color,
-    roofColor: p.roofColor
-  };
-  sceneObjects.push(obj);
-  selectedId = obj.id;
-  pushHistory();
-  populateInspector(obj);
-  refreshAll();
-  showToast(`เพิ่ม "${obj.name}" ตรงบล็อกเรียบร้อย`);
-}
-
-function populateInspector(obj) {
-  const empty = document.getElementById('inspectorEmpty');
-  const form = document.getElementById('inspectorForm');
-  if (!obj) {
-    empty.style.display = 'block';
-    form.style.display = 'none';
-    return;
-  }
-  empty.style.display = 'none';
-  form.style.display = 'flex';
-  document.getElementById('propName').value = obj.name;
-  document.getElementById('propX').value = obj.x;
-  document.getElementById('propZ').value = obj.z;
-  document.getElementById('propW').value = obj.w;
-  document.getElementById('propD').value = obj.d;
-  document.getElementById('propH').value = obj.h;
-}
-
-function applyInspector() {
-  const obj = sceneObjects.find(o => o.id === selectedId);
-  if (!obj) return;
-  obj.name = document.getElementById('propName').value;
-  obj.x = snapCoord(parseFloat(document.getElementById('propX').value) || 0);
-  obj.z = snapCoord(parseFloat(document.getElementById('propZ').value) || 0);
-  obj.w = Math.max(0.5, parseFloat(document.getElementById('propW').value) || 1);
-  obj.d = Math.max(0.5, parseFloat(document.getElementById('propD').value) || 1);
-  obj.h = Math.max(0.1, parseFloat(document.getElementById('propH').value) || 0.5);
-  pushHistory();
-  refreshAll();
-}
-
-function rotateSelected90() {
-  const obj = sceneObjects.find(o => o.id === selectedId);
-  if (!obj) return;
-  const oldW = obj.w;
-  obj.w = obj.d;
-  obj.d = oldW;
-  populateInspector(obj);
-  pushHistory();
-  refreshAll();
-  showToast('หมุน 90° และสลับกว้าง-ยาวตรงบล็อกแล้ว');
-}
-
-function deleteSelected() {
-  if (!selectedId) return;
-  sceneObjects = sceneObjects.filter(o => o.id !== selectedId);
-  selectedId = null;
-  populateInspector(null);
-  pushHistory();
-  refreshAll();
-}
-
-function updateSiteBounds() {
-  siteConfig.width = parseFloat(document.getElementById('siteWidthInput').value) || 76;
-  siteConfig.depth = parseFloat(document.getElementById('siteDepthInput').value) || 68;
-  siteConfig.wallHeight = parseFloat(document.getElementById('wallHeightInput').value) || 2.6;
-  siteConfig.north = document.getElementById('wallNorthType').value;
-  siteConfig.east = document.getElementById('wallEastType').value;
-  siteConfig.south = document.getElementById('wallSouthType').value;
-  siteConfig.west = document.getElementById('wallWestType').value;
-  pushHistory();
-  refreshAll();
-}
-
-function autoWrapPerimeter() {
-  if (sceneObjects.length === 0) return;
-  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  for (const o of sceneObjects) {
-    minX = Math.min(minX, o.x);
-    maxX = Math.max(maxX, o.x + o.w);
-    minZ = Math.min(minZ, o.z);
-    maxZ = Math.max(maxZ, o.z + o.d);
-  }
-  const margin = 4;
-  siteConfig.width = Math.ceil((maxX - minX + margin * 2) / 2) * 2;
-  siteConfig.depth = Math.ceil((maxZ - minZ + margin * 2) / 2) * 2;
-  siteConfig.north = 'school_front';
-  siteConfig.east = 'canal_wall';
-  siteConfig.south = 'solid';
-  siteConfig.west = 'solid';
-  syncSiteInputs();
-  pushHistory();
-  refreshAll();
-  showToast('สร้างกำแพงและพื้นล้อมรอบ 4 ด้านอัตโนมัติแล้ว!');
-}
-
-function syncSiteInputs() {
-  document.getElementById('siteWidthInput').value = siteConfig.width;
-  document.getElementById('siteDepthInput').value = siteConfig.depth;
-  document.getElementById('wallHeightInput').value = siteConfig.wallHeight;
-  document.getElementById('wallNorthType').value = siteConfig.north;
-  document.getElementById('wallEastType').value = siteConfig.east;
-  document.getElementById('wallSouthType').value = siteConfig.south;
-  document.getElementById('wallWestType').value = siteConfig.west;
-}
-
-function updateBOQ() {
-  const tbody = document.getElementById('boqBody');
-  const wallLen = (siteConfig.north !== 'none' ? siteConfig.width : 0) +
-                  (siteConfig.south !== 'none' ? siteConfig.width : 0) +
-                  (siteConfig.east !== 'none' ? siteConfig.depth : 0) +
-                  (siteConfig.west !== 'none' ? siteConfig.depth : 0);
-
-  let bldgArea = 0, gardenArea = 0, turfArea = 0;
-  for (const o of sceneObjects) {
-    const area = o.w * o.d;
-    if (o.type === 'building' || o.type === 'dome') bldgArea += area;
-    else if (o.type === 'vegBed' || o.type === 'potRack' || o.type === 'greenhouse') gardenArea += area;
-    else if (o.type === 'turf') turfArea += area;
-  }
-
-  tbody.innerHTML = `
-    <tr><td>พื้นที่แปลงรวม 4 ด้าน</td><td>${(siteConfig.width * siteConfig.depth).toLocaleString()} ตร.ม.</td></tr>
-    <tr><td>ความยาวกำแพงรั้วรอบด้าน</td><td>${wallLen.toLocaleString()} ม.</td></tr>
-    <tr><td>พื้นที่อาคารเรียน & โดม</td><td>${bldgArea.toFixed(1)} ตร.ม.</td></tr>
-    <tr><td>พื้นที่แปลงผัก & ชั้นกระถาง</td><td>${gardenArea.toFixed(1)} ตร.ม.</td></tr>
-    <tr><td>ทางเดินหญ้าเทียม</td><td>${turfArea.toFixed(1)} ตร.ม.</td></tr>
-  `;
-}
-
-function exportProjectJSON() {
-  const data = JSON.stringify({ version: '5.1', siteConfig, sceneObjects }, null, 2);
-  const blob = new Blob([data], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'saint-joseph-site-plan-v5.1.json';
-  a.click();
-  showToast('ดาวน์โหลดไฟล์โปรเจกต์ (.json) แล้ว');
-}
-
-function importProjectJSON(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    try {
-      const parsed = JSON.parse(ev.target.result);
-      if (parsed.siteConfig && parsed.sceneObjects) {
-        siteConfig = parsed.siteConfig;
-        sceneObjects = parsed.sceneObjects;
-        syncSiteInputs();
-        pushHistory();
-        refreshAll();
-        showToast('โหลดผังโปรเจกต์สำเร็จ');
-      }
-    } catch {
-      showToast('รูปแบบไฟล์ไม่ถูกต้อง');
-    }
-  };
-  reader.readAsText(file);
-}
-
-function resetDefaultCampus() {
-  sceneObjects = getDefaultCampusObjects();
-  siteConfig = { width: 76, depth: 68, wallHeight: 2.6, north: 'school_front', east: 'canal_wall', south: 'solid', west: 'solid' };
-  selectedId = null;
-  populateInspector(null);
-  syncSiteInputs();
-  pushHistory();
-  refreshAll();
-  showToast('รีเซ็ตผังโรงเรียนเซนต์โยเซฟเมืองเอกเรียบร้อย');
-}
-
-function refreshAll() {
-  draw2D();
-  if (is3DInitialized) build3DScene();
-  updateBOQ();
-  updateHistoryButtons();
-}
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.innerText = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2600);
-}
-
-// Initialize App on Load
-window.addEventListener('resize', () => {
-  if (currentMode === '2d') resize2D();
-  else if (is3DInitialized) {
-    const rect = document.getElementById('viewportMain').getBoundingClientRect();
-    camera3d.aspect = rect.width / rect.height;
-    camera3d.updateProjectionMatrix();
-    renderer3d.setSize(rect.width, rect.height);
-  }
-});
-
-window.onload = () => {
-  sceneObjects = getDefaultCampusObjects();
-  pushHistory();
-  resize2D();
-  updateBOQ();
-  loadEsriSatellite(); // Auto-load real satellite map around Saint Joseph Mueang-Ake
-};
-</script>
-</body>
-</html>
+function commit(){hist=hist.slice(0,++at);hist.push(JSON.stringify(S));render3()}
+function step(n){if(hist[at+n]){S=JSON.parse(hist[at+=n]);render3()}}
+function look(top){const k=Math.max(1,1.3/cam.aspect);ctl.target.set(0,0,0);cam.position.set(0,(top?S.W*1.3:S.W*.65)*k,(top?.1:S.W*.8)*k);ctl.update()}
+function load(n){S=n;sel=null;look();commit()}
+
+const ray=new T.Raycaster(), ground=new T.Plane(new T.Vector3(0,1,0),0); let drag=null, down;
+function cast(e){const b=R.domElement.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},cam);return ray.ray.intersectPlane(ground,new T.Vector3())}
+function pick(){const hit=ray.intersectObjects(world.children,true)[0];let n=hit&&hit.object;while(n&&!n.userData.id)n=n.parent;return n?n.userData.id:null}
+view.addEventListener('pointerdown',e=>{if(e.target!==R.domElement)return;const p=cast(e);down=[e.clientX,e.clientY];
+ if(sel&&p&&pick()===sel){const o=S.o.find(o=>o.id===sel);drag={o,dx:o.x-p.x,dz:o.z-p.z,moved:false};ctl.enabled=false}},true);
+addEventListener('pointermove',e=>{if(!drag)return;const p=cast(e);if(!p)return;drag.o.x=Math.round((p.x+drag.dx)*2)/2;drag.o.z=Math.round((p.z+drag.dz)*2)/2;drag.moved=true;const g=world.children.find(g=>g.userData.id===drag.o.id);g.position.set(drag.o.x+drag.o.w/2,0,drag.o.z+drag.o.d/2)});
+function up(e){if(drag){const m=drag.moved;drag=null;ctl.enabled=true;down=null;if(m)commit();return}
+ if(down&&e.target===R.domElement&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){cast(e);sel=pick();render3()}down=null}
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+
+const menu=document.getElementById('add');menu.add(new Option('➕ เพิ่มวัตถุ',''));
+for(const t in K)menu.add(new Option(K[t][0],t));
+menu.onchange=()=>{if(!menu.value)return;const k=K[menu.value],o=mk(menu.value,Math.round(ctl.target.x-k[1]/2),Math.round(ctl.target.z-k[2]/2));S.o.push(o);sel=o.id;menu.value='';commit()};
+const file=document.getElementById('file');
+file.onchange=()=>{const f=file.files[0];if(!f)return;f.text().then(t=>{try{const n=JSON.parse(t);if(!n.o.every(o=>K[o.type]))throw 0;load(n)}catch{alert('ไฟล์ไม่ถูกต้อง (ใช้ได้เฉพาะไฟล์ที่บันทึกจากโปรแกรมนี้)')}file.value=''})};
+const cur=()=>S.o.find(o=>o.id===sel);
+const size=f=>{const o=cur();o.w=+(o.w*f).toFixed(1);o.d=+(o.d*f).toFixed(1);commit()};
+const A={school:()=>load(school()),home:()=>load(home()),top:()=>look(true),iso:()=>look(),roof:()=>{showRoof=!showRoof;render3()},wall:()=>{S.wall=!S.wall;commit()},
+undo:()=>step(-1),redo:()=>step(1),load:()=>file.click(),
+save:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='site-plan.json';a.click()},
+rot:()=>{const o=cur();o.r=(o.r+1)%4;commit()},big:()=>size(1.15),small:()=>size(1/1.15),
+copy:()=>{const o={...cur(),id:'c'+Date.now()};o.x+=2;o.z+=2;S.o.push(o);sel=o.id;commit()},del:()=>{S.o=S.o.filter(o=>o.id!==sel);sel=null;commit()}};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=A[b.dataset.a]);
+function fit(){R.setSize(view.clientWidth,view.clientHeight);cam.aspect=view.clientWidth/view.clientHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',fit); fit(); load(school());
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam)})();
+</script></body></html>
