@@ -9,11 +9,12 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;background:#1
 button,select{font-size:14px;padding:10px 12px;border:0;border-radius:8px;background:#2f5139;color:#fff;white-space:nowrap}
 #view{flex:1;min-height:0;position:relative;touch-action:none}
 #sel{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;overflow-x:auto;background:#000a;padding:8px;border-radius:10px;align-items:center}
-#info{position:absolute;top:8px;left:8px;background:#000a;padding:6px 10px;border-radius:8px;font-size:12px}
+#sel input,#list input{width:60px;font-size:14px;padding:8px;border:0;border-radius:6px}#sel span{font-size:12px}#list{position:absolute;top:40px;right:8px;width:min(330px,90%);max-height:55%;overflow:auto;background:#000c;padding:8px;border-radius:10px;font-size:12px;display:none}#list div{padding:5px 2px;border-bottom:1px solid #fff3}#info{position:absolute;top:8px;left:8px;background:#000a;padding:6px 10px;border-radius:8px;font-size:12px}
 </style></head><body>
 <div class="bar"><select id="add"></select><button data-a="school">🏫 ผังโรงเรียน</button><button data-a="home">🏡 ผังบ้านสวน</button><button data-a="top">📐 มุมบน</button><button data-a="iso">🌍 มุม 3D</button><button data-a="roof">🏠 หลังคา</button><button data-a="wall">🧱 กำแพง</button></div>
 <div class="bar"><button data-a="undo">↩️ ย้อน</button><button data-a="redo">↪️ ทำซ้ำ</button><button data-a="save">💾 บันทึก</button><button data-a="load">📂 เปิดไฟล์</button><input type="file" id="file" accept=".json" hidden></div>
-<div id="view"><div id="info"></div><div id="sel"><b id="name"></b><button data-a="rot">🔄 หมุน</button><button data-a="big">➕ ขยาย</button><button data-a="small">➖ ย่อ</button><button data-a="copy">⧉ คัดลอก</button><button data-a="del">🗑️ ลบ</button></div></div>
+<div class="bar"><button data-a="img">🖼️ ภาพพื้นหลัง</button><input type="file" id="imgf" accept="image/*" hidden><button data-a="calib">📏 เทียบ 30 ม.</button><button data-a="satrot">↻ หมุนภาพ</button><button data-a="satop">◐ โปร่งใส</button><button data-a="satoff">👁️ ซ่อน/แสดงภาพ</button><button data-a="list">📊 พื้นที่</button></div>
+<div id="view"><div id="list"></div><div id="info"></div><div id="sel"><b id="name"></b><span>X</span><input id="px" type="number" step=".5"><span>Z</span><input id="pz" type="number" step=".5"><span>กว้าง</span><input id="pw" type="number" step=".5"><span>ยาว</span><input id="pd" type="number" step=".5"><b id="ar"></b><button data-a="rot">🔄 หมุน</button><button data-a="big">➕ ขยาย</button><button data-a="small">➖ ย่อ</button><button data-a="copy">⧉ คัดลอก</button><button data-a="del">🗑️ ลบ</button></div></div>
 <script>
 const T=THREE, rnd=(a,b)=>a+Math.random()*(b-a);
 let showRoof=true, campusGroup3d;
@@ -131,7 +132,7 @@ Object.assign(draw,{
 const K={building:['อาคารเรียน',20,12,8.5],dome:['โดมกีฬา',16,14,7.5],gate:['ซุ้มประตู',14,3,5],court:['สนามบาส',24,14,.1,'#15803d'],parking:['ลานจอดรถ',16,12,.1,'#64748b'],
 turf:['หญ้าเทียม',12,3,.1],vegBed:['แปลงผัก',1.5,8,.45],potRack:['ชั้นกระถาง',8,1.2,1.2],greenhouse:['โรงเรือน',6,5,3.2],tree:['ต้นไม้ใหญ่',5,5,7],palm:['ต้นปาล์ม',3,3,4.5],
 hedge:['รั้วพุ่มไม้',12,1,1],pond:['บ่อน้ำ',10,6,.3],bridge:['สะพานแดง',2.4,9,1.3],house:['บ้านสวน',10,11,5],carport:['ที่จอดรถระแนง',4,7,2.7]};
-let uid=0, S, hist=[], at=-1, sel=null;
+let showList=false,sat=null,calib=null,uid=0, S, hist=[], at=-1, sel=null;
 const mk=(type,x,z,w,d)=>{const k=K[type];return{id:'o'+Date.now()+'_'+uid++,type,x,z,w:w||k[1],d:d||k[2],h:k[3],color:k[4],r:0}};
 const L=a=>a.map(p=>mk(...p));
 const school=()=>({W:76,D:68,wall:true,o:L([['building',6,-18,14,34],['building',-14,2,20,14],['dome',6,18],['court',-28,-22],['parking',-34,2,16,26],
@@ -151,9 +152,10 @@ const ctl=new T.OrbitControls(cam,R.domElement); ctl.maxPolarAngle=1.5;
 
 function group(x,z){const g=new T.Group();g.position.set(x,0,z);world.add(g);campusGroup3d=g;return g}
 function render3(){
- world.traverse(m=>{if(m.isMesh){m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()}});
+ world.traverse(m=>{if(m.isMesh){m.geometry.dispose();if(m.material.map&&!m.userData.keep)m.material.map.dispose();m.material.dispose()}});
  world.clear(); group(0,0);
  box(300,.1,300,tm('#4f8a2c','grass',50,50),0,-.07,0);
+ if(sat&&sat.show){const m=add(new T.PlaneGeometry(sat.im.width*sat.mpp,sat.im.height*sat.mpp),new T.MeshBasicMaterial({map:sat.t,transparent:true,opacity:sat.op}),0,.05,0);m.rotation.x=-Math.PI/2;m.rotateZ(sat.rot*Math.PI/180);m.userData.keep=1}
  box(S.W+30,.06,8,mat(0x555b66),0,0,S.D/2+6);
  if(S.wall){const m=mat(0xf1f1ec);[-1,1].forEach(s=>{box(.35,2.4,S.D,m,s*S.W/2,1.2,0);if(s<0)box(S.W,2.4,.35,m,0,1.2,-S.D/2);});}
  S.o.forEach(o=>{const g=group(o.x+o.w/2,o.z+o.d/2);g.rotation.y=-o.r*Math.PI/2;g.userData.id=o.id;
@@ -162,7 +164,9 @@ function render3(){
  world.traverse(m=>{if(m.isMesh&&!m.material.transparent){m.receiveShadow=true;m.castShadow=m.position.y>.2;}});
  const cur=S.o.find(o=>o.id===sel);
  document.getElementById('sel').style.display=cur?'flex':'none';
- if(cur)document.getElementById('name').textContent=K[cur.type][0];
+ if(cur){document.getElementById('name').textContent=K[cur.type][0];['x','z','w','d'].forEach(k=>document.getElementById('p'+k).value=cur[k]);document.getElementById('ar').textContent=(cur.w*cur.d).toFixed(1)+' ตร.ม.'}
+ const ls=document.getElementById('list');ls.style.display=showList?'block':'none';
+ if(showList){let t=0;ls.innerHTML='<div>แปลงที่ดิน กว้าง <input type="number" value="'+S.W+'" onchange="S.W=+this.value||S.W;commit()"> ยาว <input type="number" value="'+S.D+'" onchange="S.D=+this.value||S.D;commit()"> = <b>'+(S.W*S.D).toLocaleString()+' ตร.ม.</b></div>'+S.o.map(o=>{t+=o.w*o.d;return '<div onclick="sel=\''+o.id+'\';render3()" style="'+(o.id===sel?'background:#facc1544':'')+'">'+K[o.type][0]+' '+o.w+'×'+o.d+' ม. = <b>'+(o.w*o.d).toFixed(1)+'</b> ตร.ม.</div>'}).join('')+'<div><b>รวมวัตถุ '+t.toFixed(1)+' ตร.ม. ('+(t/(S.W*S.D)*100).toFixed(1)+'% ของแปลง)</b></div>'}
  const area=t=>S.o.filter(o=>t.includes(o.type)).reduce((s,o)=>s+o.w*o.d,0).toFixed(0);
  document.getElementById('info').textContent=`อาคาร ${area(['building','dome','house'])} ตร.ม. | แปลงผัก ${area(['vegBed','potRack','greenhouse'])} ตร.ม.`;
 }
@@ -178,6 +182,7 @@ view.addEventListener('pointerdown',e=>{if(e.target!==R.domElement)return;const 
  if(sel&&p&&pick()===sel){const o=S.o.find(o=>o.id===sel);drag={o,dx:o.x-p.x,dz:o.z-p.z,moved:false};ctl.enabled=false}},true);
 addEventListener('pointermove',e=>{if(!drag)return;const p=cast(e);if(!p)return;drag.o.x=Math.round((p.x+drag.dx)*2)/2;drag.o.z=Math.round((p.z+drag.dz)*2)/2;drag.moved=true;const g=world.children.find(g=>g.userData.id===drag.o.id);g.position.set(drag.o.x+drag.o.w/2,0,drag.o.z+drag.o.d/2)});
 function up(e){if(drag){const m=drag.moved;drag=null;ctl.enabled=true;down=null;if(m)commit();return}
+ if(calib&&down&&e.target===R.domElement&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const p=cast(e);if(p){calib.push(p);if(calib.length<2)info.textContent='แตะปลายแถบ 30 ม. จุดที่ 2';else{const d=calib[0].distanceTo(calib[1]);calib=null;if(d>.5)sat.mpp*=30/d;render3()}}down=null;return}
  if(down&&e.target===R.domElement&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){cast(e);sel=pick();render3()}down=null}
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 
@@ -186,10 +191,14 @@ for(const t in K)menu.add(new Option(K[t][0],t));
 menu.onchange=()=>{if(!menu.value)return;const k=K[menu.value],o=mk(menu.value,Math.round(ctl.target.x-k[1]/2),Math.round(ctl.target.z-k[2]/2));S.o.push(o);sel=o.id;menu.value='';commit()};
 const file=document.getElementById('file');
 file.onchange=()=>{const f=file.files[0];if(!f)return;f.text().then(t=>{try{const n=JSON.parse(t);if(!n.o.every(o=>K[o.type]))throw 0;load(n)}catch{alert('ไฟล์ไม่ถูกต้อง (ใช้ได้เฉพาะไฟล์ที่บันทึกจากโปรแกรมนี้)')}file.value=''})};
+const info=document.getElementById('info'),satF=document.getElementById('imgf');
+satF.onchange=()=>{const f=satF.files[0];if(!f)return;const im=new Image();im.onload=()=>{const t=new T.Texture(im);t.encoding=T.sRGBEncoding;t.needsUpdate=true;sat={im,t,mpp:.25,rot:0,op:.85,show:true};look(true);render3();alert('กด "เทียบ 30 ม." แล้วแตะ 2 จุดที่ปลายแถบสเกล 30 ม. ในภาพ')};im.src=URL.createObjectURL(f);satF.value=''};
+[['px','x'],['pz','z'],['pw','w'],['pd','d']].forEach(([i,k])=>document.getElementById(i).onchange=e=>{const o=cur(),v=parseFloat(e.target.value);if(o&&!isNaN(v)){o[k]=k=='w'||k=='d'?Math.max(.5,v):v;commit()}});
+const G=f=>()=>sat?f():alert('โหลดภาพพื้นหลังก่อน');
 const cur=()=>S.o.find(o=>o.id===sel);
 const size=f=>{const o=cur();o.w=+(o.w*f).toFixed(1);o.d=+(o.d*f).toFixed(1);commit()};
 const A={school:()=>load(school()),home:()=>load(home()),top:()=>look(true),iso:()=>look(),roof:()=>{showRoof=!showRoof;render3()},wall:()=>{S.wall=!S.wall;commit()},
-undo:()=>step(-1),redo:()=>step(1),load:()=>file.click(),
+img:()=>satF.click(),calib:G(()=>{calib=[];look(true);info.textContent='แตะปลายแถบ 30 ม. จุดที่ 1'}),satrot:G(()=>{sat.rot=(sat.rot+5)%360;render3()}),satop:G(()=>{sat.op=sat.op>.9?.4:sat.op+.3;render3()}),satoff:G(()=>{sat.show=!sat.show;render3()}),list:()=>{showList=!showList;render3()},undo:()=>step(-1),redo:()=>step(1),load:()=>file.click(),
 save:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='site-plan.json';a.click()},
 rot:()=>{const o=cur();o.r=(o.r+1)%4;commit()},big:()=>size(1.15),small:()=>size(1/1.15),
 copy:()=>{const o={...cur(),id:'c'+Date.now()};o.x+=2;o.z+=2;S.o.push(o);sel=o.id;commit()},del:()=>{S.o=S.o.filter(o=>o.id!==sel);sel=null;commit()}};
